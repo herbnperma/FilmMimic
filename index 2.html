@@ -100,6 +100,15 @@ h3 { font-size: 14px; font-weight: 600; margin: 20px 0 8px; }
 .chips button { padding: 4px 11px; }
 #reset-all { margin-top: 20px; width: 100%; }
 
+#brush > p { font-size: 14px; }
+#brush .seg { margin-top: 14px; }
+#brush .slider { margin-top: 2px; }
+#show-area { display: flex; gap: 8px; align-items: center; min-height: 40px; font-size: 14px; cursor: pointer; }
+#show-area input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+#delete-area { margin-top: 16px; width: 100%; }
+#stage.painting, #stage.painting.zoomed { cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; }
+#ring { position: fixed; border: 1.5px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px rgb(0 0 0 / .6); pointer-events: none; transform: translate(-50%, -50%); }
+
 dialog { width: min(420px, calc(100vw - 32px)); border: 0; border-radius: 8px; padding: 22px; background: var(--panel); color: var(--text); }
 dialog::backdrop { background: rgb(0 0 0 / .65); }
 dialog h2 { font-size: 20px; margin-bottom: 14px; }
@@ -173,11 +182,13 @@ dialog progress { width: 100%; accent-color: var(--accent); }
     <button id="clear-one" class="link" hidden>Match the rest of the batch</button>
   </div>
   <div class="tabs" role="tablist">
-    <button role="tab" id="tab-film" aria-controls="films" aria-selected="true">Film</button>
+    <button role="tab" id="tab-film" aria-controls="films" aria-selected="true">Looks</button>
     <button role="tab" id="tab-adjust" aria-controls="adjust" aria-selected="false" tabindex="-1">Adjust</button>
+    <button role="tab" id="tab-brush" aria-controls="brush" aria-selected="false" tabindex="-1">Brush</button>
   </div>
   <section id="films" role="tabpanel" aria-labelledby="tab-film"></section>
   <section id="adjust" role="tabpanel" aria-labelledby="tab-adjust" hidden></section>
+  <section id="brush" role="tabpanel" aria-labelledby="tab-brush" hidden></section>
 </aside>
 
 <dialog id="save-dialog" aria-labelledby="save-title">
@@ -201,6 +212,7 @@ dialog progress { width: 100%; accent-color: var(--accent); }
   </form>
 </dialog>
 
+<div id="ring" hidden></div>
 <div id="toast" role="status"></div>
 <div id="drop">Drop to add photos</div>
 
@@ -227,8 +239,10 @@ if (typeof exports === 'object' && typeof module === 'object') {
  * grain, grainSize, halation, vignette   starting values for the Effects sliders (0 to 100)
  * grainColor   0 = grey grain, 1 = fully colored grain
  * glow    halation color
+ * clarity local contrast, which brings out shape and texture (0 to 1)
  */
 const FILM_GROUPS = [
+  { id: 'artist', name: 'Artist styles' },
   { id: 'slide', name: 'Color slide' },
   { id: 'print', name: 'Color print' },
   { id: 'bw', name: 'Black and white' },
@@ -236,7 +250,20 @@ const FILM_GROUPS = [
 ];
 
 const FILMS = [
-  { id: 'none', name: 'No film', group: null, note: 'Your photo with only your own adjustments.' },
+  { id: 'none', name: 'No look', group: null, note: 'Your photo with only your own adjustments.' },
+
+  // ---- Artist styles ----
+  { id: 'brett-weston', name: 'Brett Weston', group: 'artist', year: '1911–1993',
+    note: 'Bold, near-abstract black and white: ink-black shadows, bright whites and crisp texture.',
+    bw: [.42, .46, .12], curve: [[0, 0], [.15, .045], [.35, .24], [.55, .56], [.78, .88], [1, 1]],
+    clarity: .7, grain: 5, grainSize: 15, halation: 0, vignette: 0 },
+  { id: 'frida-kahlo', name: 'Frida Kahlo', group: 'artist', year: '1907–1954',
+    note: 'Her palette: vivid reds, jungle greens, cobalt blue and warm earth tones.',
+    curve: [[0, .03], [.15, .13], [.4, .405], [.7, .74], [1, .965]],
+    r: [[0, .014], [.5, .52], [1, 1]], g: [[0, 0], [.5, .492], [1, .975]], b: [[0, .004], [.5, .462], [1, .87]],
+    sat: 1.2,
+    bands: { red: [-3, .28, -.07], orange: [-3, .2, -.03], lime: [24, .22, -.14], green: [-6, .2, -.14], cyan: [-20, .12, -.12], blue: [6, .3, -.18], violet: [-6, .15, -.08], magenta: [18, .22, -.05] },
+    clarity: .15, grain: 0, grainSize: 30, grainColor: .3, halation: 0, vignette: 8 },
 
   // ---- Color slide ----
   { id: 'kodachrome-64', name: 'Kodachrome 64', group: 'slide', year: '1974',
@@ -400,6 +427,7 @@ class FilmEngine {
     this.bright = this.program(BRIGHT_FS);
     this.blur = this.program(BLUR_FS);
     this.targets = [this.target(), this.target()];
+    this.maskTex = this.maskKey = null;
     gl.bindVertexArray(gl.createVertexArray());
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   }
@@ -473,6 +501,25 @@ class FilmEngine {
     return t;
   }
 
+  /* Upload painted areas, one layer each. Only happens when the painting has changed. */
+  loadMasks({ key, list }) {
+    const gl = this.gl, T = gl.TEXTURE_2D_ARRAY;
+    gl.activeTexture(gl.TEXTURE3);
+    if (!this.maskTex) {
+      gl.bindTexture(T, this.maskTex = gl.createTexture());
+      gl.texStorage3D(T, 1, gl.R8, MASK_SIZE, MASK_SIZE, MAX_AREAS);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]])
+        gl.texParameteri(T, k, v);
+    }
+    if (key !== this.maskKey) {
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      list.forEach((a, i) => gl.texSubImage3D(T, 0, 0, 0, i, MASK_SIZE, MASK_SIZE, 1, gl.RED, gl.UNSIGNED_BYTE, a.canvas));
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      this.maskKey = key;
+    }
+    gl.activeTexture(gl.TEXTURE0);
+  }
+
   /*
    * Render `source` (a canvas) at w x h with settings `s`.
    * exact: size the output canvas to exactly w x h (used for saving files).
@@ -508,6 +555,9 @@ class FilmEngine {
       }
     }
 
+    const areas = s.areas?.list || [];
+    if (areas.length) this.loadMasks(s.areas);
+
     const { p, u } = this.main, f1 = (n, v) => gl.uniform1f(u(n), v), f3 = (n, v) => gl.uniform3fv(u(n), v);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, w, h);
@@ -525,6 +575,14 @@ class FilmEngine {
       f1(k, s[k] / 100);
     f1('grainCells', 3400 * 2 ** (-s.grainSize / 100 * 2.6));
     f1('grainColor', film.bw ? 0 : film.grainColor ?? .4);
+    f1('clarity', (film.clarity || 0) * s.strength / 100);
+    gl.uniform1i(u('masks'), 3);
+    gl.uniform1i(u('areaCount'), areas.length);
+    gl.uniform1i(u('showArea'), s.areas?.show ?? -1);
+    areas.forEach(({ adj }, i) => {
+      gl.uniform4f(u(`areaA[${i}]`), adj.exposure, adj.contrast / 100, adj.temp / 100, adj.saturation / 100);
+      f1(`areaB[${i}]`, adj.sharpness / 100);
+    });
     // White balance, normalized so overall brightness does not change.
     const t = s.temp / 100, g = s.tint / 100;
     const wb = [2 ** (t * .55 + g * .12), 2 ** (-g * .3), 2 ** (-t * .75 + g * .12)];
@@ -632,6 +690,12 @@ uniform float grain, grainCells, grainColor, halation, vignette, strength, filmS
 uniform vec3 wb, glow, bw, toneLo, toneHi, bands[8];
 uniform int mode; // 0 no film, 1 color film, 2 black and white film
 uniform uint seed;
+uniform float clarity;
+// Painted areas: A is exposure, contrast, warmth, saturation; B is sharpness
+uniform highp sampler2DArray masks;
+uniform int areaCount, showArea;
+uniform vec4 areaA[8];
+uniform float areaB[8];
 
 vec3 hash(ivec2 p, uint k) {
   uvec3 v = uvec3(uint(p.x), uint(p.y), seed * 7919u + k);
@@ -684,14 +748,32 @@ vec3 curve(vec3 c) {
 vec3 saturate3(vec3 c, float s) { return mix(vec3(dot(c, LUMA)), c, s); }
 
 void main() {
+  vec4 local = vec4(0.); float sharp = sharpness, shown = 0.;
+  for (int i = 0; i < areaCount; i++) {
+    float m = texture(masks, vec3(uv.x, 1. - uv.y, float(i))).r;
+    local += areaA[i] * m;
+    sharp += areaB[i] * m;
+    if (i == showArea) shown = m;
+  }
+  sharp = clamp(sharp, -1., 1.);
   vec3 c = texture(src, uv).rgb;
-  if (sharpness != 0.) {
+  if (clarity > 0.) {
+    // Compare each spot with the average brightness around it
+    float lod = log2(max(1., float(max(textureSize(src, 0).x, textureSize(src, 0).y)) * .008)), avg = 0.;
+    for (int i = 0; i < 12; i++) {
+      float a = float(i) * 2.39996, r = .02 * sqrt((float(i) + .5) / 12.);
+      avg += dot(textureLod(src, uv + vec2(cos(a), sin(a)) * r / aspect, lod).rgb, LUMA) / 12.;
+    }
+    float y = dot(c, LUMA), d = clamp(y - avg, -.25, .25);
+    c = clamp(c * (y + d * clarity * 3.2 * y * (1. - y)) / max(y, .001), 0., 1.);
+  }
+  if (sharp != 0.) {
     vec2 o = max(1. / 2200., 1. / longEdge) / aspect;
     vec3 b = (texture(src, uv + vec2(o.x, 0.)).rgb + texture(src, uv - vec2(o.x, 0.)).rgb
             + texture(src, uv + vec2(0., o.y)).rgb + texture(src, uv - vec2(0., o.y)).rgb
             + texture(src, uv + o).rgb + texture(src, uv - o).rgb
             + texture(src, uv + vec2(o.x, -o.y)).rgb + texture(src, uv + vec2(-o.x, o.y)).rgb) / 8.;
-    c = clamp(c + (c - b) * (sharpness > 0. ? sharpness * 1.6 : sharpness), 0., 1.);
+    c = clamp(c + (c - b) * (sharp > 0. ? sharp * 1.6 : sharp), 0., 1.);
   }
 
   // Light reaching the film
@@ -700,20 +782,29 @@ void main() {
   vec2 q = (uv - .5) * aspect / length(aspect * .5);
   x *= 1. - vignette * .8 * smoothstep(.25, 1.1, length(q));
 
+  // Painted light and warmth
+  float lift = exp2(local.x);
+  if (local.z != 0.) {
+    vec3 w = exp2(vec3(.55, 0., -.75) * local.z);
+    x *= w / dot(w, LUMA);
+  }
+  x *= lift;
+
   // Highlights and shadows
   float l = toDisplay(vec3(dot(x, LUMA))).r;
   x *= exp2(shadows * 1.3 * smoothstep(.6, .05, l) + highlights * 1.1 * smoothstep(.4, 1., l));
 
   // Roll off anything brighter than white instead of clipping it. No effect at default settings.
-  float white = max(1., gain * exp2(max(highlights, 0.) * 1.1)), k = .5, sl = (white - k) / (1. - k);
+  float white = max(1., gain * max(lift, 1.) * exp2(max(highlights, 0.) * 1.1)), k = .5, sl = (white - k) / (1. - k);
   vec3 t = (min(x, white) - k) / (white - k);
   x = mix(x, k + (1. - k) * sl * t / (1. + (sl - 1.) * t), step(k, x));
 
   vec3 p = clamp(toDisplay(x), 0., 1.);
-  if (contrast > 0.) {
-    vec3 e = vec3(exp2(contrast * 1.1));
+  float con = clamp(contrast + local.y, -1., 1.5);
+  if (con > 0.) {
+    vec3 e = vec3(exp2(con * 1.1));
     p = mix(.5 * pow(2. * p, e), 1. - .5 * pow(2. * (1. - p), e), step(.5, p));
-  } else p = .5 + (p - .5) * (1. + contrast * .65);
+  } else p = .5 + (p - .5) * (1. + con * .65);
 
   // The film itself
   vec3 f = p;
@@ -723,7 +814,7 @@ void main() {
     f += mix(toneLo, toneHi, f.r) * smoothstep(0., .25, f.r);
   } else {
     float ch = max(max(p.r, p.g), p.b) - min(min(p.r, p.g), p.b);
-    p = clamp(saturate3(p, max(0., 1. + saturation + vibrance * (1. - ch) * .9)), 0., 1.);
+    p = clamp(saturate3(p, max(0., 1. + saturation + local.w + vibrance * (1. - ch) * .9)), 0., 1.);
     f = p;
     if (mode == 1) {
       vec3 h = rgb2hsv(f);
@@ -747,6 +838,7 @@ void main() {
   }
   // Tiny dither to avoid banding in smooth skies
   if (mode != 0 || fade > 0. || vignette > 0.) p += (hash(ivec2(gl_FragCoord.xy), 99u) - .5) / 255.;
+  p = mix(p, vec3(1., .22, .14), shown * .55);
   color = vec4(p, 1.);
 }`;
 </script>
@@ -917,6 +1009,85 @@ async function makeZip(files) {
   return new Blob([...parts, ...central, end.buffer], { type: 'application/zip' });
 }
 </script>
+<script>/*
+ * Brush edits. Each photo can have several painted areas, and each area has its own adjustments.
+ * Strokes are stored as points on the unrotated photo (0 to 1 across and down), so they survive
+ * rotating, undo, and saving at any size.
+ *
+ * area   = { id, adj: { exposure, contrast, temp, saturation, sharpness }, strokes }
+ * stroke = { erase, r (radius as a share of the long edge), soft (0 to 1), pts: [u, v, u, v, ...] }
+ */
+const MASK_SIZE = 768, MAX_AREAS = 8;
+const NEW_AREA = { exposure: .4, contrast: 0, temp: 0, saturation: 0, sharpness: 0 };
+let maskVersion = 0;
+
+/* Turn a point on the unrotated photo into a point on the photo as shown, and back. */
+function toShown(u, v, rot) {
+  for (let i = 0; i < rot; i++) [u, v] = [1 - v, u];
+  return [u, v];
+}
+function fromShown(u, v, rot) {
+  for (let i = 0; i < rot; i++) [u, v] = [v, 1 - u];
+  return [u, v];
+}
+
+/* Paint one soft dab. "lighten" and "darken" stop overlapping dabs from building up. */
+function dab(ctx, x, y, rx, ry, stroke) {
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1), inner = Math.min(.96, 1 - stroke.soft);
+  for (let i = 0; i <= 6; i++) {
+    const t = i / 6, a = 1 - t * t * (3 - 2 * t), v = Math.round(255 * (stroke.erase ? 1 - a : a));
+    g.addColorStop(inner + (1 - inner) * t, `rgb(${v},${v},${v})`);
+  }
+  ctx.globalCompositeOperation = stroke.erase ? 'darken' : 'lighten';
+  ctx.setTransform(rx, 0, 0, ry, x, y);
+  ctx.fillStyle = g;
+  ctx.fillRect(-1, -1, 2, 2);
+}
+
+/* Bring an area's mask up to date, drawing only what was added since last time when possible. */
+function updateMask(photo, area) {
+  photo.masks ??= new Map();
+  let m = photo.masks.get(area.id);
+  if (!m || m.rot !== photo.rot) {
+    const canvas = m?.canvas || makeCanvas(MASK_SIZE, MASK_SIZE), ctx = canvas.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, MASK_SIZE, MASK_SIZE);
+    m = { canvas, ctx, rot: photo.rot, stroke: 0, point: 0 };
+    photo.masks.set(area.id, m);
+    maskVersion++;
+  }
+  const { width: w, height: h } = photo.thumb, long = Math.max(w, h);
+  for (; m.stroke < area.strokes.length; m.stroke++, m.point = 0) {
+    const s = area.strokes[m.stroke], n = s.pts.length / 2;
+    const at = i => { const [u, v] = toShown(s.pts[i * 2], s.pts[i * 2 + 1], photo.rot); return [u * w, v * h]; };
+    const sx = MASK_SIZE / w, sy = MASK_SIZE / h, r = s.r * long;
+    if (m.point < n) maskVersion++;
+    for (; m.point < n; m.point++) {
+      const [x1, y1] = at(m.point), [x0, y0] = m.point ? at(m.point - 1) : [x1, y1];
+      const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (r / 5)));
+      for (let k = 1; k <= steps; k++) dab(m.ctx, (x0 + (x1 - x0) * k / steps) * sx, (y0 + (y1 - y0) * k / steps) * sy, r * sx, r * sy, s);
+    }
+    if (m.stroke === area.strokes.length - 1) break; // the last stroke may still be growing
+  }
+  return m.canvas;
+}
+
+/* Everything the engine needs to draw a photo's painted areas. */
+function areasFor(photo) {
+  const before = maskVersion;
+  const list = photo.own.spots.map(a => ({ canvas: updateMask(photo, a), adj: a.adj }));
+  if (maskVersion !== before || !photo.maskKey) photo.maskKey = `${photo.id}:${maskVersion}`;
+  return { key: photo.maskKey, list, show: -1 };
+}
+
+/* Forget painted masks so they are redrawn from their strokes, for example after undo. */
+function clearMasks(photo) {
+  photo.masks?.forEach(m => { m.canvas.width = m.canvas.height = 0; });
+  photo.masks = photo.maskKey = null;
+}
+</script>
 <script>/* User interface and app state. */
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -935,7 +1106,7 @@ const EFFECTS = { grain: 0, grainSize: 35, halation: 0, vignette: 0 };
 const SLIDERS = [
   ['Light', [['exposure', 'Exposure', -3, 3, .05], ['contrast', 'Contrast', -100, 100], ['highlights', 'Highlights', -100, 100], ['shadows', 'Shadows', -100, 100]]],
   ['Color', [['temp', 'Warmth', -100, 100], ['tint', 'Tint, green to magenta', -100, 100], ['saturation', 'Saturation', -100, 100], ['vibrance', 'Vibrance', -100, 100]]],
-  ['Film effects', [['strength', 'Film strength', 0, 100], ['grain', 'Grain', 0, 100], ['grainSize', 'Grain size', 0, 100], ['halation', 'Glow around lights', 0, 100], ['fade', 'Faded blacks', 0, 100], ['vignette', 'Dark corners', 0, 100]]],
+  ['Film effects', [['strength', 'Look strength', 0, 100], ['grain', 'Grain', 0, 100], ['grainSize', 'Grain size', 0, 100], ['halation', 'Glow around lights', 0, 100], ['fade', 'Faded blacks', 0, 100], ['vignette', 'Dark corners', 0, 100]]],
   ['Detail', [['sharpness', 'Sharpness, soft to crisp', -100, 100]]],
 ];
 
@@ -953,6 +1124,7 @@ function settingsFor(photo) {
   const s = { ...DEFAULTS, ...state.batch, ...photo?.own };
   const film = FILM_BY_ID[s.film];
   for (const k in EFFECTS) s[k] ??= k === 'grainSize' ? film[k] ?? EFFECTS[k] : Math.round((film[k] ?? 0) * s.strength / 100);
+  if (photo?.own.spots && photo.thumb) s.areas = areasFor(photo);
   return s;
 }
 const layer = () => state.scope === 'one' ? state.current.own : state.batch;
@@ -973,7 +1145,7 @@ function undo() {
   if (!undoStack.length) return;
   const s = JSON.parse(undoStack.pop()), own = new Map(s.own);
   state.batch = s.batch;
-  state.photos.forEach(p => { p.own = own.get(p.id) || {}; });
+  state.photos.forEach(p => { if (p.own.spots) clearMasks(p); p.own = own.get(p.id) || {}; });
   undoKey = null;
   refresh();
 }
@@ -1009,7 +1181,13 @@ function drawView() {
     w = Math.max(1, Math.round(cssW * dpr * r)); h = Math.max(1, Math.round(cssH * dpr * r));
   }
   view.style.width = cssW + 'px'; view.style.height = cssH + 'px';
-  engine.renderTo(view, src, state.original ? plain() : settingsFor(p), w, h, p.id);
+  const s = state.original ? plain() : settingsFor(p);
+  if (s.areas && !$('brush').hidden) {
+    const i = p.own.spots.indexOf(currentArea());
+    // Tint the painted area on request, or when it has no adjustments yet and would be invisible.
+    if (i >= 0 && (brush.show || Object.values(p.own.spots[i].adj).every(v => !v))) s.areas.show = i;
+  }
+  engine.renderTo(view, src, s, w, h, p.id);
 }
 const plain = () => ({ ...DEFAULTS, ...EFFECTS });
 
@@ -1074,6 +1252,7 @@ function dropPreview(p) { dropCanvas(p.preview); p.preview = null; }
 
 async function select(p) {
   state.current = p;
+  brush.area = p.own.spots?.at(-1).id ?? null;
   p.used = performance.now();
   dropCanvas(zoomSource); zoomSource = null;
   p.button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -1128,7 +1307,7 @@ function removeCurrent() {
   const p = state.current, i = state.photos.indexOf(p);
   state.photos.splice(i, 1);
   p.button.remove();
-  dropPreview(p); dropCanvas(p.thumb);
+  dropPreview(p); dropCanvas(p.thumb); clearMasks(p);
   state.current = null;
   const next = state.photos[i] || state.photos[i - 1];
   if (next) return select(next);
@@ -1139,6 +1318,23 @@ function removeCurrent() {
 
 /* ---------- Controls ---------- */
 const filmButtons = {}, sliderRows = {}, filterButtons = {};
+
+function sliderRow(key, name, min, max, step, onchange, onreset) {
+  const input = el('input', { type: 'range', id: 's-' + key, min, max, step });
+  const out = el('output'), reset = el('button', { className: 'reset', textContent: 'Reset' });
+  reset.setAttribute('aria-label', 'Reset ' + name);
+  const row = el('div', { className: 'slider' }, el('label', { textContent: name, htmlFor: input.id }), out, reset, input);
+  input.oninput = () => onchange(+input.value);
+  input.onchange = () => { undoKey = null; };
+  reset.onclick = () => { undoKey = null; onreset(); undoKey = null; input.focus(); };
+  return { row, input, out, min, max, set(v, changed) {
+    input.value = v;
+    out.textContent = step < 1 ? (v > 0 ? '+' : '') + v.toFixed(2) : (min < 0 && v > 0 ? '+' : '') + v;
+    row.classList.toggle('changed', changed);
+    const pct = x => (x - min) / (max - min) * 100, a = pct(Math.max(min, Math.min(0, v))), b = pct(Math.max(0, v));
+    input.style.setProperty('--track', `linear-gradient(90deg, #555 ${a}%, #eee ${a}% ${b}%, #555 ${b}%)`);
+  } };
+}
 
 function buildControls() {
   const filmButton = f => {
@@ -1155,15 +1351,8 @@ function buildControls() {
   for (const [title, rows] of SLIDERS) {
     $('adjust').append(el('h3', { textContent: title }));
     for (const [key, name, min, max, step = 1] of rows) {
-      const input = el('input', { type: 'range', id: 's-' + key, min, max, step });
-      const out = el('output'), reset = el('button', { className: 'reset', textContent: 'Reset' });
-      reset.setAttribute('aria-label', 'Reset ' + name);
-      const row = el('div', { className: 'slider' }, el('label', { textContent: name, htmlFor: input.id }), out, reset, input);
-      input.oninput = () => change(key, +input.value);
-      input.onchange = () => { undoKey = null; };
-      reset.onclick = () => { undoKey = null; change(key, undefined); undoKey = null; input.focus(); };
-      sliderRows[key] = { row, input, out, min, max };
-      $('adjust').append(row);
+      sliderRows[key] = sliderRow(key, name, min, max, step, v => change(key, v), () => change(key, undefined));
+      $('adjust').append(sliderRows[key].row);
     }
     if (title === 'Color') {
       const chips = LENS_FILTERS.map(f => filterButtons[f.id] = el('button', { textContent: f.name, onclick: () => change('filter', f.id) }));
@@ -1173,9 +1362,130 @@ function buildControls() {
   $('adjust').append(el('button', { id: 'reset-all', onclick: () => {
     remember();
     const l = layer();
-    for (const k in l) if (k !== 'film') delete l[k];
+    for (const k in l) if (k !== 'film' && k !== 'spots') delete l[k];
     refresh();
   } }));
+  buildBrush();
+}
+
+/* ---------- Brush ---------- */
+const brush = { area: null, draft: { ...NEW_AREA }, erase: false, size: 35, soft: 70, show: false };
+const brushRows = {}, toolRows = {};
+const BRUSH_SLIDERS = [['exposure', 'Brightness', -2, 2, .05], ['contrast', 'Contrast', -100, 100, 1], ['temp', 'Warmth', -100, 100, 1], ['saturation', 'Saturation', -100, 100, 1], ['sharpness', 'Sharpness, soft to crisp', -100, 100, 1]];
+const currentArea = () => state.current?.own.spots?.find(a => a.id === brush.area);
+const brushRadius = () => .004 + (brush.size / 100) ** 2 * .25; // share of the long edge
+
+function buildBrush() {
+  const tool = erase => el('button', { textContent: erase ? 'Erase' : 'Paint', onclick: () => { brush.erase = erase; syncBrush(); } });
+  brush.tools = [tool(false), tool(true)];
+  brush.chips = el('div', { className: 'chips' });
+  brush.note = el('p');
+  const setAdj = (key, value) => {
+    const a = currentArea();
+    if (a) { remember(`brush-${a.id}-${key}`); a.adj[key] = value; refresh(); }
+    else { brush.draft[key] = value; syncBrush(); }
+  };
+  for (const [key, name, min, max, step] of BRUSH_SLIDERS)
+    brushRows[key] = sliderRow('brush-' + key, name, min, max, step, v => setAdj(key, v), () => setAdj(key, 0));
+  for (const [key, name, def] of [['size', 'Brush size', 35], ['soft', 'Soft edge', 70]]) {
+    const set = v => { brush[key] = v; syncBrush(); };
+    toolRows[key] = Object.assign(sliderRow('tool-' + key, name, key === 'size' ? 1 : 0, 100, 1, set, () => set(def)), { def });
+  }
+  const show = el('input', { type: 'checkbox', onchange: () => { brush.show = show.checked; drawSoon(); } });
+  brush.del = el('button', { id: 'delete-area', textContent: 'Delete this area', onclick: () => {
+    const p = state.current, a = currentArea();
+    remember();
+    p.own.spots = p.own.spots.filter(x => x !== a);
+    if (!p.own.spots.length) delete p.own.spots;
+    clearMasks(p);
+    brush.area = p.own.spots?.at(-1).id ?? null;
+    refresh();
+  } });
+  $('brush').append(brush.note, el('div', { className: 'seg' }, ...brush.tools), toolRows.size.row, toolRows.soft.row,
+    el('h3', { textContent: 'Painted areas' }), brush.chips, el('label', { id: 'show-area' }, show, 'Show the painted area in red'),
+    el('h3', { textContent: 'Change this area' }), ...Object.values(brushRows).map(r => r.row), brush.del);
+}
+
+function syncBrush() {
+  const p = state.current, spots = p?.own.spots || [], area = currentArea();
+  if (!area) { brush.area = null; brush.erase = false; }
+  brush.note.textContent = area ? 'Keep painting to add to this area, or start a new one with its own settings. Brush edits affect only this photo.'
+    : spots.length ? 'Paint on the photo to start a new area.' : 'Paint on the photo to change just that part. Brush edits affect only this photo.';
+  brush.tools.forEach((b, i) => { b.setAttribute('aria-pressed', brush.erase === !!i); b.disabled = !!i && !area; });
+  const chips = spots.map((a, i) => {
+    const b = el('button', { textContent: `Area ${i + 1}`, onclick: () => { brush.area = a.id; syncBrush(); drawSoon(); } });
+    b.setAttribute('aria-pressed', a === area);
+    return b;
+  });
+  const add = el('button', { textContent: 'New area', disabled: spots.length >= MAX_AREAS, onclick: () => { brush.area = null; brush.draft = { ...NEW_AREA }; syncBrush(); drawSoon(); } });
+  add.setAttribute('aria-pressed', !area);
+  brush.chips.replaceChildren(...chips, add);
+  const adj = area?.adj || brush.draft, bw = p && FILM_BY_ID[settingsFor(p).film].bw;
+  for (const key in brushRows) { brushRows[key].set(adj[key], adj[key] !== 0); brushRows[key].row.hidden = key === 'saturation' && !!bw; }
+  for (const key in toolRows) toolRows[key].set(brush[key], brush[key] !== toolRows[key].def);
+  brush.del.hidden = !area;
+}
+
+/* Painting, plus moving around when zoomed in: one finger paints, two fingers move. */
+function setupPointer() {
+  const s = $('stage'), ring = $('ring'), down = new Map();
+  let stroke = null, pan = null;
+  const spot = e => {
+    const r = $('view').getBoundingClientRect();
+    return fromShown((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, state.current.rot).map(v => +v.toFixed(4));
+  };
+  const moveRing = e => {
+    const r = $('view').getBoundingClientRect(), d = 2 * brushRadius() * Math.max(r.width, r.height);
+    Object.assign(ring.style, { left: e.clientX + 'px', top: e.clientY + 'px', width: d + 'px', height: d + 'px' });
+    ring.hidden = $('brush').hidden || (e.pointerType === 'touch' && !stroke);
+  };
+  const middle = () => { const p = [...down.values()]; return [p.reduce((a, q) => a + q.x, 0) / p.length, p.reduce((a, q) => a + q.y, 0) / p.length]; };
+  const startPan = () => { const [x, y] = middle(); pan = { x: x + s.scrollLeft, y: y + s.scrollTop }; };
+  const cancelStroke = () => { if (stroke) { stroke = null; undoKey = null; undo(); } };
+
+  s.addEventListener('pointerdown', e => {
+    const painting = !$('brush').hidden;
+    if (e.button || !state.current || (!painting && (!state.zoom || e.pointerType !== 'mouse'))) return;
+    // Leave the scroll bars alone.
+    const box = s.getBoundingClientRect();
+    if (e.clientX - box.left >= s.clientWidth || e.clientY - box.top >= s.clientHeight) return;
+    e.preventDefault();
+    down.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    s.setPointerCapture(e.pointerId);
+    if (!painting) return startPan();
+    if (down.size > 1) { cancelStroke(); return startPan(); }
+    if (state.original) $('compare').click();
+    const p = state.current;
+    if (!currentArea() && (p.own.spots?.length || 0) >= MAX_AREAS) return toast(`A photo can have up to ${MAX_AREAS} areas. Choose one to keep painting.`);
+    remember();
+    let area = currentArea();
+    if (!area) {
+      area = { id: nextId++, adj: { ...brush.draft }, strokes: [] };
+      (p.own.spots ??= []).push(area);
+      brush.area = area.id;
+    }
+    area.strokes.push(stroke = { erase: brush.erase, r: brushRadius(), soft: brush.soft / 100, pts: spot(e) });
+    moveRing(e);
+    drawSoon();
+  });
+  s.addEventListener('pointermove', e => {
+    if (down.has(e.pointerId)) down.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pan) { const [x, y] = middle(); s.scrollLeft = pan.x - x; s.scrollTop = pan.y - y; }
+    else if (stroke && down.has(e.pointerId)) {
+      const [u, v] = spot(e), n = stroke.pts.length;
+      if (Math.hypot(u - stroke.pts[n - 2], v - stroke.pts[n - 1]) > stroke.r / 8) { stroke.pts.push(u, v); drawSoon(); }
+    }
+    moveRing(e);
+  });
+  const up = e => {
+    if (!down.delete(e.pointerId)) return;
+    if (stroke) { stroke = null; refresh(); }
+    if (pan && down.size) startPan(); else pan = null;
+    if (e.pointerType === 'touch') ring.hidden = true;
+  };
+  s.addEventListener('pointerup', up);
+  s.addEventListener('pointercancel', up);
+  s.addEventListener('pointerleave', () => { ring.hidden = true; });
 }
 
 function syncControls() {
@@ -1200,23 +1510,24 @@ function syncControls() {
   $('lens').hidden = !film.bw;
   $('reset-all').textContent = one ? 'Reset this photo\'s sliders' : 'Reset all sliders';
   for (const key in sliderRows) {
-    const { row, input, out, min, max } = sliderRows[key], v = s[key];
-    input.value = v;
-    out.textContent = key === 'exposure' ? (v > 0 ? '+' : '') + v.toFixed(2) : (min < 0 && v > 0 ? '+' : '') + v;
-    row.classList.toggle('changed', key in layer());
-    row.hidden = (film.bw && (key === 'saturation' || key === 'vibrance')) || (key === 'strength' && s.film === 'none');
-    const pct = x => (x - min) / (max - min) * 100, a = pct(Math.min(0, v)), b = pct(Math.max(0, v));
-    input.style.setProperty('--track', `linear-gradient(90deg, #555 ${a}%, #eee ${a}% ${b}%, #555 ${b}%)`);
+    const r = sliderRows[key];
+    r.set(s[key], key in layer());
+    r.row.hidden = (film.bw && (key === 'saturation' || key === 'vibrance')) || (key === 'strength' && s.film === 'none');
   }
+  syncBrush();
 }
 
+const TABS = { film: 'films', adjust: 'adjust', brush: 'brush' };
 function showTab(id) {
-  for (const t of ['film', 'adjust']) {
+  for (const t in TABS) {
     const on = t === id, tab = $('tab-' + t);
     tab.setAttribute('aria-selected', on);
     tab.tabIndex = on ? 0 : -1;
-    $(t === 'film' ? 'films' : 'adjust').hidden = !on;
+    $(TABS[t]).hidden = !on;
   }
+  document.querySelector('.scope').hidden = id === 'brush'; // brush edits always belong to one photo
+  $('stage').classList.toggle('painting', id === 'brush');
+  drawSoon();
   if (id === 'film') drawFilmThumbs();
 }
 
@@ -1345,13 +1656,15 @@ function start() {
     drawSoon();
   };
   document.querySelectorAll('[data-scope]').forEach(b => { b.onclick = () => { state.scope = b.dataset.scope; undoKey = null; syncControls(); }; });
-  $('clear-one').onclick = () => { remember(); state.current.own = {}; refresh(); };
+  $('clear-one').onclick = () => { remember(); clearMasks(state.current); state.current.own = {}; refresh(); };
   $('tab-film').onclick = () => showTab('film');
   $('tab-adjust').onclick = () => showTab('adjust');
+  $('tab-brush').onclick = () => showTab('brush');
   document.querySelector('.tabs').onkeydown = e => {
     if (!/^Arrow(Left|Right)$/.test(e.key)) return;
     e.stopPropagation();
-    const id = $('films').hidden ? 'film' : 'adjust';
+    const ids = Object.keys(TABS), now = ids.findIndex(t => !$(TABS[t]).hidden);
+    const id = ids[(now + (e.key === 'ArrowLeft' ? ids.length - 1 : 1)) % ids.length];
     showTab(id); $('tab-' + id).focus();
   };
 
@@ -1369,16 +1682,7 @@ function start() {
     }
   });
 
-  // Drag to move around when zoomed in (touch screens scroll on their own).
-  $('stage').onpointerdown = e => {
-    const s = $('stage');
-    if (!state.zoom || e.pointerType !== 'mouse' || e.button) return;
-    e.preventDefault();
-    const x = e.clientX + s.scrollLeft, y = e.clientY + s.scrollTop;
-    s.setPointerCapture(e.pointerId);
-    s.onpointermove = m => { s.scrollLeft = x - m.clientX; s.scrollTop = y - m.clientY; };
-    s.onpointerup = s.onpointercancel = () => { s.onpointermove = null; };
-  };
+  setupPointer();
 
   let depth = 0;
   const drag = on => document.body.classList.toggle('dragging', on);
