@@ -265,6 +265,21 @@ const FILMS = [
     bands: { red: [-3, .28, -.07], orange: [-3, .2, -.03], lime: [24, .22, -.14], green: [-6, .2, -.14], cyan: [-20, .12, -.12], blue: [6, .3, -.18], violet: [-6, .15, -.08], magenta: [18, .22, -.05] },
     clarity: .15, grain: 0, grainSize: 30, grainColor: .3, halation: 0, vignette: 8 },
 
+  { id: 'william-eggleston', name: 'William Eggleston', group: 'artist', year: 'Born 1939',
+    note: 'Everyday scenes in dye-transfer color: dense reds, minty greens and warm Southern light.',
+    curve: [[0, .012], [.15, .1], [.4, .39], [.7, .755], [1, .98]],
+    r: [[0, .006], [.5, .518], [1, 1]], g: [[0, .004], [.5, .503], [1, .985]], b: [[0, .012], [.5, .478], [1, .915]],
+    sat: 1.12,
+    bands: { red: [-4, .34, -.12], orange: [-2, .06, .01], lime: [14, -.08, 0], green: [12, .06, .02], cyan: [-6, .14, .02], blue: [-12, .06, -.03], magenta: [14, .1, -.05] },
+    clarity: .1, grain: 10, grainSize: 24, grainColor: .35, halation: 5, vignette: 5 },
+  { id: 'ernst-haas', name: 'Ernst Haas', group: 'artist', year: '1921–1986',
+    note: 'Poetic early color: glowing highlights, deep shadows, and rich ambers against blue.',
+    curve: [[0, 0], [.15, .06], [.35, .27], [.6, .625], [.82, .87], [1, .985]],
+    r: [[0, 0], [.4, .4], [.75, .775], [1, 1]], g: [[0, 0], [.5, .494], [1, .975]], b: [[0, .03], [.35, .365], [.7, .675], [1, .925]],
+    sat: 1.16,
+    bands: { red: [3, .18, -.05], orange: [2, .26, .02], lime: [-10, .04, -.08], green: [6, -.08, -.14], cyan: [14, .12, -.1], blue: [2, .26, -.12], violet: [-4, .12, -.06], magenta: [6, .12, -.04] },
+    grain: 14, grainSize: 28, grainColor: .35, halation: 20, vignette: 16 },
+
   // ---- Color slide ----
   { id: 'kodachrome-64', name: 'Kodachrome 64', group: 'slide', year: '1974',
     note: 'Deep reds, dense shadows and restrained greens. The classic magazine look.',
@@ -405,6 +420,7 @@ const LENS_FILTERS = [
   { id: 'orange', name: 'Orange', rgb: [1.25, .75, .15] },
   { id: 'red', name: 'Red', rgb: [1.8, .25, .05] },
   { id: 'green', name: 'Green', rgb: [.5, 1.3, .5] },
+  { id: 'blue', name: 'Blue', rgb: [.08, .35, 2.2] },
 ];
 </script>
 <script>/* Image engine: renders one photo with one set of settings on the graphics card (WebGL2). */
@@ -594,7 +610,11 @@ class FilmEngine {
     f1('filmSat', film.sat ?? 1);
     if (film.bw) {
       const lens = (LENS_FILTERS.find(x => x.id === s.filter) || LENS_FILTERS[0]).rgb;
-      const mix = film.bw.map((v, i) => v * lens[i]), sum = mix[0] + mix[1] + mix[2];
+      const mix = film.bw.map((v, i) => v * lens[i]);
+      // Infrared subtracts blue light; limit that so a blue filter cannot turn the photo black.
+      const light = mix.reduce((a, v) => a + Math.max(v, 0), 0);
+      mix.forEach((v, i) => { mix[i] = Math.max(v, -light / 2); });
+      const sum = mix[0] + mix[1] + mix[2];
       f3('bw', mix.map(v => v / Math.max(sum, .25)));
       f3('toneLo', film.tone?.[0] || [0, 0, 0]);
       f3('toneHi', film.tone?.[1] || [0, 0, 0]);
