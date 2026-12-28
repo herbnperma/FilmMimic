@@ -115,6 +115,13 @@ dialog h2 { font-size: 20px; margin-bottom: 14px; }
 dialog label { display: block; margin-bottom: 12px; font-size: 14px; color: var(--muted); }
 dialog select { display: block; width: 100%; min-height: 40px; margin-top: 4px; padding: 0 10px; background: var(--raised); color: var(--text); border: 0; border-radius: 4px; font-size: 16px; }
 dialog progress { width: 100%; accent-color: var(--accent); }
+#about { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; }
+#about p { margin-bottom: 10px; }
+#about a { color: var(--accent); }
+#about summary { cursor: pointer; min-height: 32px; }
+#license-text { max-height: 240px; overflow: auto; margin: 0; padding: 12px; background: var(--bg); font-size: 12px; white-space: pre-wrap; }
+#films .about-link { margin-top: 24px; }
+#welcome .about-link { min-height: 28px; padding: 0; margin-top: 8px; font-size: 15px; }
 #save-status { white-space: pre-line; font-size: 14px; max-height: 30vh; overflow: auto; overflow-wrap: anywhere; }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 
@@ -159,6 +166,7 @@ dialog progress { width: 100%; accent-color: var(--accent); }
     <p>Add a batch of photos, pick a film, and save them all at once. Everything happens on this device, so your photos are never uploaded.</p>
     <button id="choose" class="primary">Choose photos</button>
     <p class="hint">Or drop them anywhere on this page. JPEG, PNG and iPhone HEIC all work.</p>
+    <button class="link about-link">About and licenses</button>
   </div>
   <div id="stage"><canvas id="view" role="img" aria-label="Preview of the selected photo"></canvas></div>
   <div id="viewbar">
@@ -212,10 +220,898 @@ dialog progress { width: 100%; accent-color: var(--accent); }
   </form>
 </dialog>
 
+<dialog id="about" aria-labelledby="about-title">
+  <h2 id="about-title">About FilmMimic</h2>
+  <p>FilmMimic gives your photos looks inspired by the history of film photography. The looks are original approximations made for this app.</p>
+  <p>FilmMimic is not affiliated with, sponsored by or endorsed by any film or camera maker, photographer or artist.</p>
+  <h3>Your photos</h3>
+  <p>Photos are opened, edited and saved on your own device. They are never uploaded.</p>
+  <h3>Open source software</h3>
+  <p>To open HEIC photos, FilmMimic uses <b>libheif</b> and <b>libde265</b>, copyright struktur AG and contributors, in the <b>libheif-js</b> 1.23.7 build. They are covered by the GNU Lesser General Public License, version 3, and come with no warranty.</p>
+  <p>FilmMimic uses them unmodified, as a separate part of this page that you may replace with your own version. Source code:
+    <a href="https://github.com/strukturag/libheif" target="_blank" rel="noopener">libheif</a>,
+    <a href="https://github.com/strukturag/libde265" target="_blank" rel="noopener">libde265</a>,
+    <a href="https://github.com/catdad-experiments/libheif-js" target="_blank" rel="noopener">libheif-js</a>.</p>
+  <details id="license"><summary>Read the full license</summary><pre id="license-text" tabindex="0"></pre></details>
+  <form method="dialog" class="actions"><button class="primary">Close</button></form>
+</dialog>
+
 <div id="ring" hidden></div>
 <div id="toast" role="status"></div>
 <div id="drop">Drop to add photos</div>
 
+<script type="text/plain" id="libheif-license">* The library `libheif` is distributed under the terms of the GNU Lesser General Public License.
+* The sample applications and the Go and C++ wrappers are distributed under the terms of the MIT License.
+
+License texts below and in the `COPYING` files of the corresponding subfolders.
+
+----------------------------------------------------------------------
+
+                   GNU LESSER GENERAL PUBLIC LICENSE
+                       Version 3, 29 June 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. <http://fsf.org/>
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+
+  This version of the GNU Lesser General Public License incorporates
+the terms and conditions of version 3 of the GNU General Public
+License, supplemented by the additional permissions listed below.
+
+  0. Additional Definitions.
+
+  As used herein, "this License" refers to version 3 of the GNU Lesser
+General Public License, and the "GNU GPL" refers to version 3 of the GNU
+General Public License.
+
+  "The Library" refers to a covered work governed by this License,
+other than an Application or a Combined Work as defined below.
+
+  An "Application" is any work that makes use of an interface provided
+by the Library, but which is not otherwise based on the Library.
+Defining a subclass of a class defined by the Library is deemed a mode
+of using an interface provided by the Library.
+
+  A "Combined Work" is a work produced by combining or linking an
+Application with the Library.  The particular version of the Library
+with which the Combined Work was made is also called the "Linked
+Version".
+
+  The "Minimal Corresponding Source" for a Combined Work means the
+Corresponding Source for the Combined Work, excluding any source code
+for portions of the Combined Work that, considered in isolation, are
+based on the Application, and not on the Linked Version.
+
+  The "Corresponding Application Code" for a Combined Work means the
+object code and/or source code for the Application, including any data
+and utility programs needed for reproducing the Combined Work from the
+Application, but excluding the System Libraries of the Combined Work.
+
+  1. Exception to Section 3 of the GNU GPL.
+
+  You may convey a covered work under sections 3 and 4 of this License
+without being bound by section 3 of the GNU GPL.
+
+  2. Conveying Modified Versions.
+
+  If you modify a copy of the Library, and, in your modifications, a
+facility refers to a function or data to be supplied by an Application
+that uses the facility (other than as an argument passed when the
+facility is invoked), then you may convey a copy of the modified
+version:
+
+   a) under this License, provided that you make a good faith effort to
+   ensure that, in the event an Application does not supply the
+   function or data, the facility still operates, and performs
+   whatever part of its purpose remains meaningful, or
+
+   b) under the GNU GPL, with none of the additional permissions of
+   this License applicable to that copy.
+
+  3. Object Code Incorporating Material from Library Header Files.
+
+  The object code form of an Application may incorporate material from
+a header file that is part of the Library.  You may convey such object
+code under terms of your choice, provided that, if the incorporated
+material is not limited to numerical parameters, data structure
+layouts and accessors, or small macros, inline functions and templates
+(ten or fewer lines in length), you do both of the following:
+
+   a) Give prominent notice with each copy of the object code that the
+   Library is used in it and that the Library and its use are
+   covered by this License.
+
+   b) Accompany the object code with a copy of the GNU GPL and this license
+   document.
+
+  4. Combined Works.
+
+  You may convey a Combined Work under terms of your choice that,
+taken together, effectively do not restrict modification of the
+portions of the Library contained in the Combined Work and reverse
+engineering for debugging such modifications, if you also do each of
+the following:
+
+   a) Give prominent notice with each copy of the Combined Work that
+   the Library is used in it and that the Library and its use are
+   covered by this License.
+
+   b) Accompany the Combined Work with a copy of the GNU GPL and this license
+   document.
+
+   c) For a Combined Work that displays copyright notices during
+   execution, include the copyright notice for the Library among
+   these notices, as well as a reference directing the user to the
+   copies of the GNU GPL and this license document.
+
+   d) Do one of the following:
+
+       0) Convey the Minimal Corresponding Source under the terms of this
+       License, and the Corresponding Application Code in a form
+       suitable for, and under terms that permit, the user to
+       recombine or relink the Application with a modified version of
+       the Linked Version to produce a modified Combined Work, in the
+       manner specified by section 6 of the GNU GPL for conveying
+       Corresponding Source.
+
+       1) Use a suitable shared library mechanism for linking with the
+       Library.  A suitable mechanism is one that (a) uses at run time
+       a copy of the Library already present on the user's computer
+       system, and (b) will operate properly with a modified version
+       of the Library that is interface-compatible with the Linked
+       Version.
+
+   e) Provide Installation Information, but only if you would otherwise
+   be required to provide such information under section 6 of the
+   GNU GPL, and only to the extent that such information is
+   necessary to install and execute a modified version of the
+   Combined Work produced by recombining or relinking the
+   Application with a modified version of the Linked Version. (If
+   you use option 4d0, the Installation Information must accompany
+   the Minimal Corresponding Source and Corresponding Application
+   Code. If you use option 4d1, you must provide the Installation
+   Information in the manner specified by section 6 of the GNU GPL
+   for conveying Corresponding Source.)
+
+  5. Combined Libraries.
+
+  You may place library facilities that are a work based on the
+Library side by side in a single library together with other library
+facilities that are not Applications and are not covered by this
+License, and convey such a combined library under terms of your
+choice, if you do both of the following:
+
+   a) Accompany the combined library with a copy of the same work based
+   on the Library, uncombined with any other library facilities,
+   conveyed under the terms of this License.
+
+   b) Give prominent notice with the combined library that part of it
+   is a work based on the Library, and explaining where to find the
+   accompanying uncombined form of the same work.
+
+  6. Revised Versions of the GNU Lesser General Public License.
+
+  The Free Software Foundation may publish revised and/or new versions
+of the GNU Lesser General Public License from time to time. Such new
+versions will be similar in spirit to the present version, but may
+differ in detail to address new problems or concerns.
+
+  Each version is given a distinguishing version number. If the
+Library as you received it specifies that a certain numbered version
+of the GNU Lesser General Public License "or any later version"
+applies to it, you have the option of following the terms and
+conditions either of that published version or of any later version
+published by the Free Software Foundation. If the Library as you
+received it does not specify a version number of the GNU Lesser
+General Public License, you may choose any version of the GNU Lesser
+General Public License ever published by the Free Software Foundation.
+
+  If the Library as you received it specifies that a proxy can decide
+whether future versions of the GNU Lesser General Public License shall
+apply, that proxy's public statement of acceptance of any version is
+permanent authorization for you to choose that version for the
+Library.
+
+----------------------------------------------------------------------
+
+                    GNU GENERAL PUBLIC LICENSE
+                       Version 3, 29 June 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. <http://fsf.org/>
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+                            Preamble
+
+  The GNU General Public License is a free, copyleft license for
+software and other kinds of works.
+
+  The licenses for most software and other practical works are designed
+to take away your freedom to share and change the works.  By contrast,
+the GNU General Public License is intended to guarantee your freedom to
+share and change all versions of a program--to make sure it remains free
+software for all its users.  We, the Free Software Foundation, use the
+GNU General Public License for most of our software; it applies also to
+any other work released this way by its authors.  You can apply it to
+your programs, too.
+
+  When we speak of free software, we are referring to freedom, not
+price.  Our General Public Licenses are designed to make sure that you
+have the freedom to distribute copies of free software (and charge for
+them if you wish), that you receive source code or can get it if you
+want it, that you can change the software or use pieces of it in new
+free programs, and that you know you can do these things.
+
+  To protect your rights, we need to prevent others from denying you
+these rights or asking you to surrender the rights.  Therefore, you have
+certain responsibilities if you distribute copies of the software, or if
+you modify it: responsibilities to respect the freedom of others.
+
+  For example, if you distribute copies of such a program, whether
+gratis or for a fee, you must pass on to the recipients the same
+freedoms that you received.  You must make sure that they, too, receive
+or can get the source code.  And you must show them these terms so they
+know their rights.
+
+  Developers that use the GNU GPL protect your rights with two steps:
+(1) assert copyright on the software, and (2) offer you this License
+giving you legal permission to copy, distribute and/or modify it.
+
+  For the developers' and authors' protection, the GPL clearly explains
+that there is no warranty for this free software.  For both users' and
+authors' sake, the GPL requires that modified versions be marked as
+changed, so that their problems will not be attributed erroneously to
+authors of previous versions.
+
+  Some devices are designed to deny users access to install or run
+modified versions of the software inside them, although the manufacturer
+can do so.  This is fundamentally incompatible with the aim of
+protecting users' freedom to change the software.  The systematic
+pattern of such abuse occurs in the area of products for individuals to
+use, which is precisely where it is most unacceptable.  Therefore, we
+have designed this version of the GPL to prohibit the practice for those
+products.  If such problems arise substantially in other domains, we
+stand ready to extend this provision to those domains in future versions
+of the GPL, as needed to protect the freedom of users.
+
+  Finally, every program is threatened constantly by software patents.
+States should not allow patents to restrict development and use of
+software on general-purpose computers, but in those that do, we wish to
+avoid the special danger that patents applied to a free program could
+make it effectively proprietary.  To prevent this, the GPL assures that
+patents cannot be used to render the program non-free.
+
+  The precise terms and conditions for copying, distribution and
+modification follow.
+
+                       TERMS AND CONDITIONS
+
+  0. Definitions.
+
+  "This License" refers to version 3 of the GNU General Public License.
+
+  "Copyright" also means copyright-like laws that apply to other kinds of
+works, such as semiconductor masks.
+
+  "The Program" refers to any copyrightable work licensed under this
+License.  Each licensee is addressed as "you".  "Licensees" and
+"recipients" may be individuals or organizations.
+
+  To "modify" a work means to copy from or adapt all or part of the work
+in a fashion requiring copyright permission, other than the making of an
+exact copy.  The resulting work is called a "modified version" of the
+earlier work or a work "based on" the earlier work.
+
+  A "covered work" means either the unmodified Program or a work based
+on the Program.
+
+  To "propagate" a work means to do anything with it that, without
+permission, would make you directly or secondarily liable for
+infringement under applicable copyright law, except executing it on a
+computer or modifying a private copy.  Propagation includes copying,
+distribution (with or without modification), making available to the
+public, and in some countries other activities as well.
+
+  To "convey" a work means any kind of propagation that enables other
+parties to make or receive copies.  Mere interaction with a user through
+a computer network, with no transfer of a copy, is not conveying.
+
+  An interactive user interface displays "Appropriate Legal Notices"
+to the extent that it includes a convenient and prominently visible
+feature that (1) displays an appropriate copyright notice, and (2)
+tells the user that there is no warranty for the work (except to the
+extent that warranties are provided), that licensees may convey the
+work under this License, and how to view a copy of this License.  If
+the interface presents a list of user commands or options, such as a
+menu, a prominent item in the list meets this criterion.
+
+  1. Source Code.
+
+  The "source code" for a work means the preferred form of the work
+for making modifications to it.  "Object code" means any non-source
+form of a work.
+
+  A "Standard Interface" means an interface that either is an official
+standard defined by a recognized standards body, or, in the case of
+interfaces specified for a particular programming language, one that
+is widely used among developers working in that language.
+
+  The "System Libraries" of an executable work include anything, other
+than the work as a whole, that (a) is included in the normal form of
+packaging a Major Component, but which is not part of that Major
+Component, and (b) serves only to enable use of the work with that
+Major Component, or to implement a Standard Interface for which an
+implementation is available to the public in source code form.  A
+"Major Component", in this context, means a major essential component
+(kernel, window system, and so on) of the specific operating system
+(if any) on which the executable work runs, or a compiler used to
+produce the work, or an object code interpreter used to run it.
+
+  The "Corresponding Source" for a work in object code form means all
+the source code needed to generate, install, and (for an executable
+work) run the object code and to modify the work, including scripts to
+control those activities.  However, it does not include the work's
+System Libraries, or general-purpose tools or generally available free
+programs which are used unmodified in performing those activities but
+which are not part of the work.  For example, Corresponding Source
+includes interface definition files associated with source files for
+the work, and the source code for shared libraries and dynamically
+linked subprograms that the work is specifically designed to require,
+such as by intimate data communication or control flow between those
+subprograms and other parts of the work.
+
+  The Corresponding Source need not include anything that users
+can regenerate automatically from other parts of the Corresponding
+Source.
+
+  The Corresponding Source for a work in source code form is that
+same work.
+
+  2. Basic Permissions.
+
+  All rights granted under this License are granted for the term of
+copyright on the Program, and are irrevocable provided the stated
+conditions are met.  This License explicitly affirms your unlimited
+permission to run the unmodified Program.  The output from running a
+covered work is covered by this License only if the output, given its
+content, constitutes a covered work.  This License acknowledges your
+rights of fair use or other equivalent, as provided by copyright law.
+
+  You may make, run and propagate covered works that you do not
+convey, without conditions so long as your license otherwise remains
+in force.  You may convey covered works to others for the sole purpose
+of having them make modifications exclusively for you, or provide you
+with facilities for running those works, provided that you comply with
+the terms of this License in conveying all material for which you do
+not control copyright.  Those thus making or running the covered works
+for you must do so exclusively on your behalf, under your direction
+and control, on terms that prohibit them from making any copies of
+your copyrighted material outside their relationship with you.
+
+  Conveying under any other circumstances is permitted solely under
+the conditions stated below.  Sublicensing is not allowed; section 10
+makes it unnecessary.
+
+  3. Protecting Users' Legal Rights From Anti-Circumvention Law.
+
+  No covered work shall be deemed part of an effective technological
+measure under any applicable law fulfilling obligations under article
+11 of the WIPO copyright treaty adopted on 20 December 1996, or
+similar laws prohibiting or restricting circumvention of such
+measures.
+
+  When you convey a covered work, you waive any legal power to forbid
+circumvention of technological measures to the extent such circumvention
+is effected by exercising rights under this License with respect to
+the covered work, and you disclaim any intention to limit operation or
+modification of the work as a means of enforcing, against the work's
+users, your or third parties' legal rights to forbid circumvention of
+technological measures.
+
+  4. Conveying Verbatim Copies.
+
+  You may convey verbatim copies of the Program's source code as you
+receive it, in any medium, provided that you conspicuously and
+appropriately publish on each copy an appropriate copyright notice;
+keep intact all notices stating that this License and any
+non-permissive terms added in accord with section 7 apply to the code;
+keep intact all notices of the absence of any warranty; and give all
+recipients a copy of this License along with the Program.
+
+  You may charge any price or no price for each copy that you convey,
+and you may offer support or warranty protection for a fee.
+
+  5. Conveying Modified Source Versions.
+
+  You may convey a work based on the Program, or the modifications to
+produce it from the Program, in the form of source code under the
+terms of section 4, provided that you also meet all of these conditions:
+
+    a) The work must carry prominent notices stating that you modified
+    it, and giving a relevant date.
+
+    b) The work must carry prominent notices stating that it is
+    released under this License and any conditions added under section
+    7.  This requirement modifies the requirement in section 4 to
+    "keep intact all notices".
+
+    c) You must license the entire work, as a whole, under this
+    License to anyone who comes into possession of a copy.  This
+    License will therefore apply, along with any applicable section 7
+    additional terms, to the whole of the work, and all its parts,
+    regardless of how they are packaged.  This License gives no
+    permission to license the work in any other way, but it does not
+    invalidate such permission if you have separately received it.
+
+    d) If the work has interactive user interfaces, each must display
+    Appropriate Legal Notices; however, if the Program has interactive
+    interfaces that do not display Appropriate Legal Notices, your
+    work need not make them do so.
+
+  A compilation of a covered work with other separate and independent
+works, which are not by their nature extensions of the covered work,
+and which are not combined with it such as to form a larger program,
+in or on a volume of a storage or distribution medium, is called an
+"aggregate" if the compilation and its resulting copyright are not
+used to limit the access or legal rights of the compilation's users
+beyond what the individual works permit.  Inclusion of a covered work
+in an aggregate does not cause this License to apply to the other
+parts of the aggregate.
+
+  6. Conveying Non-Source Forms.
+
+  You may convey a covered work in object code form under the terms
+of sections 4 and 5, provided that you also convey the
+machine-readable Corresponding Source under the terms of this License,
+in one of these ways:
+
+    a) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by the
+    Corresponding Source fixed on a durable physical medium
+    customarily used for software interchange.
+
+    b) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by a
+    written offer, valid for at least three years and valid for as
+    long as you offer spare parts or customer support for that product
+    model, to give anyone who possesses the object code either (1) a
+    copy of the Corresponding Source for all the software in the
+    product that is covered by this License, on a durable physical
+    medium customarily used for software interchange, for a price no
+    more than your reasonable cost of physically performing this
+    conveying of source, or (2) access to copy the
+    Corresponding Source from a network server at no charge.
+
+    c) Convey individual copies of the object code with a copy of the
+    written offer to provide the Corresponding Source.  This
+    alternative is allowed only occasionally and noncommercially, and
+    only if you received the object code with such an offer, in accord
+    with subsection 6b.
+
+    d) Convey the object code by offering access from a designated
+    place (gratis or for a charge), and offer equivalent access to the
+    Corresponding Source in the same way through the same place at no
+    further charge.  You need not require recipients to copy the
+    Corresponding Source along with the object code.  If the place to
+    copy the object code is a network server, the Corresponding Source
+    may be on a different server (operated by you or a third party)
+    that supports equivalent copying facilities, provided you maintain
+    clear directions next to the object code saying where to find the
+    Corresponding Source.  Regardless of what server hosts the
+    Corresponding Source, you remain obligated to ensure that it is
+    available for as long as needed to satisfy these requirements.
+
+    e) Convey the object code using peer-to-peer transmission, provided
+    you inform other peers where the object code and Corresponding
+    Source of the work are being offered to the general public at no
+    charge under subsection 6d.
+
+  A separable portion of the object code, whose source code is excluded
+from the Corresponding Source as a System Library, need not be
+included in conveying the object code work.
+
+  A "User Product" is either (1) a "consumer product", which means any
+tangible personal property which is normally used for personal, family,
+or household purposes, or (2) anything designed or sold for incorporation
+into a dwelling.  In determining whether a product is a consumer product,
+doubtful cases shall be resolved in favor of coverage.  For a particular
+product received by a particular user, "normally used" refers to a
+typical or common use of that class of product, regardless of the status
+of the particular user or of the way in which the particular user
+actually uses, or expects or is expected to use, the product.  A product
+is a consumer product regardless of whether the product has substantial
+commercial, industrial or non-consumer uses, unless such uses represent
+the only significant mode of use of the product.
+
+  "Installation Information" for a User Product means any methods,
+procedures, authorization keys, or other information required to install
+and execute modified versions of a covered work in that User Product from
+a modified version of its Corresponding Source.  The information must
+suffice to ensure that the continued functioning of the modified object
+code is in no case prevented or interfered with solely because
+modification has been made.
+
+  If you convey an object code work under this section in, or with, or
+specifically for use in, a User Product, and the conveying occurs as
+part of a transaction in which the right of possession and use of the
+User Product is transferred to the recipient in perpetuity or for a
+fixed term (regardless of how the transaction is characterized), the
+Corresponding Source conveyed under this section must be accompanied
+by the Installation Information.  But this requirement does not apply
+if neither you nor any third party retains the ability to install
+modified object code on the User Product (for example, the work has
+been installed in ROM).
+
+  The requirement to provide Installation Information does not include a
+requirement to continue to provide support service, warranty, or updates
+for a work that has been modified or installed by the recipient, or for
+the User Product in which it has been modified or installed.  Access to a
+network may be denied when the modification itself materially and
+adversely affects the operation of the network or violates the rules and
+protocols for communication across the network.
+
+  Corresponding Source conveyed, and Installation Information provided,
+in accord with this section must be in a format that is publicly
+documented (and with an implementation available to the public in
+source code form), and must require no special password or key for
+unpacking, reading or copying.
+
+  7. Additional Terms.
+
+  "Additional permissions" are terms that supplement the terms of this
+License by making exceptions from one or more of its conditions.
+Additional permissions that are applicable to the entire Program shall
+be treated as though they were included in this License, to the extent
+that they are valid under applicable law.  If additional permissions
+apply only to part of the Program, that part may be used separately
+under those permissions, but the entire Program remains governed by
+this License without regard to the additional permissions.
+
+  When you convey a copy of a covered work, you may at your option
+remove any additional permissions from that copy, or from any part of
+it.  (Additional permissions may be written to require their own
+removal in certain cases when you modify the work.)  You may place
+additional permissions on material, added by you to a covered work,
+for which you have or can give appropriate copyright permission.
+
+  Notwithstanding any other provision of this License, for material you
+add to a covered work, you may (if authorized by the copyright holders of
+that material) supplement the terms of this License with terms:
+
+    a) Disclaiming warranty or limiting liability differently from the
+    terms of sections 15 and 16 of this License; or
+
+    b) Requiring preservation of specified reasonable legal notices or
+    author attributions in that material or in the Appropriate Legal
+    Notices displayed by works containing it; or
+
+    c) Prohibiting misrepresentation of the origin of that material, or
+    requiring that modified versions of such material be marked in
+    reasonable ways as different from the original version; or
+
+    d) Limiting the use for publicity purposes of names of licensors or
+    authors of the material; or
+
+    e) Declining to grant rights under trademark law for use of some
+    trade names, trademarks, or service marks; or
+
+    f) Requiring indemnification of licensors and authors of that
+    material by anyone who conveys the material (or modified versions of
+    it) with contractual assumptions of liability to the recipient, for
+    any liability that these contractual assumptions directly impose on
+    those licensors and authors.
+
+  All other non-permissive additional terms are considered "further
+restrictions" within the meaning of section 10.  If the Program as you
+received it, or any part of it, contains a notice stating that it is
+governed by this License along with a term that is a further
+restriction, you may remove that term.  If a license document contains
+a further restriction but permits relicensing or conveying under this
+License, you may add to a covered work material governed by the terms
+of that license document, provided that the further restriction does
+not survive such relicensing or conveying.
+
+  If you add terms to a covered work in accord with this section, you
+must place, in the relevant source files, a statement of the
+additional terms that apply to those files, or a notice indicating
+where to find the applicable terms.
+
+  Additional terms, permissive or non-permissive, may be stated in the
+form of a separately written license, or stated as exceptions;
+the above requirements apply either way.
+
+  8. Termination.
+
+  You may not propagate or modify a covered work except as expressly
+provided under this License.  Any attempt otherwise to propagate or
+modify it is void, and will automatically terminate your rights under
+this License (including any patent licenses granted under the third
+paragraph of section 11).
+
+  However, if you cease all violation of this License, then your
+license from a particular copyright holder is reinstated (a)
+provisionally, unless and until the copyright holder explicitly and
+finally terminates your license, and (b) permanently, if the copyright
+holder fails to notify you of the violation by some reasonable means
+prior to 60 days after the cessation.
+
+  Moreover, your license from a particular copyright holder is
+reinstated permanently if the copyright holder notifies you of the
+violation by some reasonable means, this is the first time you have
+received notice of violation of this License (for any work) from that
+copyright holder, and you cure the violation prior to 30 days after
+your receipt of the notice.
+
+  Termination of your rights under this section does not terminate the
+licenses of parties who have received copies or rights from you under
+this License.  If your rights have been terminated and not permanently
+reinstated, you do not qualify to receive new licenses for the same
+material under section 10.
+
+  9. Acceptance Not Required for Having Copies.
+
+  You are not required to accept this License in order to receive or
+run a copy of the Program.  Ancillary propagation of a covered work
+occurring solely as a consequence of using peer-to-peer transmission
+to receive a copy likewise does not require acceptance.  However,
+nothing other than this License grants you permission to propagate or
+modify any covered work.  These actions infringe copyright if you do
+not accept this License.  Therefore, by modifying or propagating a
+covered work, you indicate your acceptance of this License to do so.
+
+  10. Automatic Licensing of Downstream Recipients.
+
+  Each time you convey a covered work, the recipient automatically
+receives a license from the original licensors, to run, modify and
+propagate that work, subject to this License.  You are not responsible
+for enforcing compliance by third parties with this License.
+
+  An "entity transaction" is a transaction transferring control of an
+organization, or substantially all assets of one, or subdividing an
+organization, or merging organizations.  If propagation of a covered
+work results from an entity transaction, each party to that
+transaction who receives a copy of the work also receives whatever
+licenses to the work the party's predecessor in interest had or could
+give under the previous paragraph, plus a right to possession of the
+Corresponding Source of the work from the predecessor in interest, if
+the predecessor has it or can get it with reasonable efforts.
+
+  You may not impose any further restrictions on the exercise of the
+rights granted or affirmed under this License.  For example, you may
+not impose a license fee, royalty, or other charge for exercise of
+rights granted under this License, and you may not initiate litigation
+(including a cross-claim or counterclaim in a lawsuit) alleging that
+any patent claim is infringed by making, using, selling, offering for
+sale, or importing the Program or any portion of it.
+
+  11. Patents.
+
+  A "contributor" is a copyright holder who authorizes use under this
+License of the Program or a work on which the Program is based.  The
+work thus licensed is called the contributor's "contributor version".
+
+  A contributor's "essential patent claims" are all patent claims
+owned or controlled by the contributor, whether already acquired or
+hereafter acquired, that would be infringed by some manner, permitted
+by this License, of making, using, or selling its contributor version,
+but do not include claims that would be infringed only as a
+consequence of further modification of the contributor version.  For
+purposes of this definition, "control" includes the right to grant
+patent sublicenses in a manner consistent with the requirements of
+this License.
+
+  Each contributor grants you a non-exclusive, worldwide, royalty-free
+patent license under the contributor's essential patent claims, to
+make, use, sell, offer for sale, import and otherwise run, modify and
+propagate the contents of its contributor version.
+
+  In the following three paragraphs, a "patent license" is any express
+agreement or commitment, however denominated, not to enforce a patent
+(such as an express permission to practice a patent or covenant not to
+sue for patent infringement).  To "grant" such a patent license to a
+party means to make such an agreement or commitment not to enforce a
+patent against the party.
+
+  If you convey a covered work, knowingly relying on a patent license,
+and the Corresponding Source of the work is not available for anyone
+to copy, free of charge and under the terms of this License, through a
+publicly available network server or other readily accessible means,
+then you must either (1) cause the Corresponding Source to be so
+available, or (2) arrange to deprive yourself of the benefit of the
+patent license for this particular work, or (3) arrange, in a manner
+consistent with the requirements of this License, to extend the patent
+license to downstream recipients.  "Knowingly relying" means you have
+actual knowledge that, but for the patent license, your conveying the
+covered work in a country, or your recipient's use of the covered work
+in a country, would infringe one or more identifiable patents in that
+country that you have reason to believe are valid.
+
+  If, pursuant to or in connection with a single transaction or
+arrangement, you convey, or propagate by procuring conveyance of, a
+covered work, and grant a patent license to some of the parties
+receiving the covered work authorizing them to use, propagate, modify
+or convey a specific copy of the covered work, then the patent license
+you grant is automatically extended to all recipients of the covered
+work and works based on it.
+
+  A patent license is "discriminatory" if it does not include within
+the scope of its coverage, prohibits the exercise of, or is
+conditioned on the non-exercise of one or more of the rights that are
+specifically granted under this License.  You may not convey a covered
+work if you are a party to an arrangement with a third party that is
+in the business of distributing software, under which you make payment
+to the third party based on the extent of your activity of conveying
+the work, and under which the third party grants, to any of the
+parties who would receive the covered work from you, a discriminatory
+patent license (a) in connection with copies of the covered work
+conveyed by you (or copies made from those copies), or (b) primarily
+for and in connection with specific products or compilations that
+contain the covered work, unless you entered into that arrangement,
+or that patent license was granted, prior to 28 March 2007.
+
+  Nothing in this License shall be construed as excluding or limiting
+any implied license or other defenses to infringement that may
+otherwise be available to you under applicable patent law.
+
+  12. No Surrender of Others' Freedom.
+
+  If conditions are imposed on you (whether by court order, agreement or
+otherwise) that contradict the conditions of this License, they do not
+excuse you from the conditions of this License.  If you cannot convey a
+covered work so as to satisfy simultaneously your obligations under this
+License and any other pertinent obligations, then as a consequence you may
+not convey it at all.  For example, if you agree to terms that obligate you
+to collect a royalty for further conveying from those to whom you convey
+the Program, the only way you could satisfy both those terms and this
+License would be to refrain entirely from conveying the Program.
+
+  13. Use with the GNU Affero General Public License.
+
+  Notwithstanding any other provision of this License, you have
+permission to link or combine any covered work with a work licensed
+under version 3 of the GNU Affero General Public License into a single
+combined work, and to convey the resulting work.  The terms of this
+License will continue to apply to the part which is the covered work,
+but the special requirements of the GNU Affero General Public License,
+section 13, concerning interaction through a network will apply to the
+combination as such.
+
+  14. Revised Versions of this License.
+
+  The Free Software Foundation may publish revised and/or new versions of
+the GNU General Public License from time to time.  Such new versions will
+be similar in spirit to the present version, but may differ in detail to
+address new problems or concerns.
+
+  Each version is given a distinguishing version number.  If the
+Program specifies that a certain numbered version of the GNU General
+Public License "or any later version" applies to it, you have the
+option of following the terms and conditions either of that numbered
+version or of any later version published by the Free Software
+Foundation.  If the Program does not specify a version number of the
+GNU General Public License, you may choose any version ever published
+by the Free Software Foundation.
+
+  If the Program specifies that a proxy can decide which future
+versions of the GNU General Public License can be used, that proxy's
+public statement of acceptance of a version permanently authorizes you
+to choose that version for the Program.
+
+  Later license versions may give you additional or different
+permissions.  However, no additional obligations are imposed on any
+author or copyright holder as a result of your choosing to follow a
+later version.
+
+  15. Disclaimer of Warranty.
+
+  THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY
+APPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT
+HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY
+OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO,
+THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM
+IS WITH YOU.  SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF
+ALL NECESSARY SERVICING, REPAIR OR CORRECTION.
+
+  16. Limitation of Liability.
+
+  IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING
+WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS
+THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY
+GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE
+USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF
+DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD
+PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS),
+EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGES.
+
+  17. Interpretation of Sections 15 and 16.
+
+  If the disclaimer of warranty and limitation of liability provided
+above cannot be given local legal effect according to their terms,
+reviewing courts shall apply local law that most closely approximates
+an absolute waiver of all civil liability in connection with the
+Program, unless a warranty or assumption of liability accompanies a
+copy of the Program in return for a fee.
+
+                     END OF TERMS AND CONDITIONS
+
+            How to Apply These Terms to Your New Programs
+
+  If you develop a new program, and you want it to be of the greatest
+possible use to the public, the best way to achieve this is to make it
+free software which everyone can redistribute and change under these terms.
+
+  To do so, attach the following notices to the program.  It is safest
+to attach them to the start of each source file to most effectively
+state the exclusion of warranty; and each file should have at least
+the "copyright" line and a pointer to where the full notice is found.
+
+    <one line to give the program's name and a brief idea of what it does.>
+    Copyright (C) <year>  <name of author>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+Also add information on how to contact you by electronic and paper mail.
+
+  If the program does terminal interaction, make it output a short
+notice like this when it starts in an interactive mode:
+
+    <program>  Copyright (C) <year>  <name of author>
+    This program comes with ABSOLUTELY NO WARRANTY; for details type `show w'.
+    This is free software, and you are welcome to redistribute it
+    under certain conditions; type `show c' for details.
+
+The hypothetical commands `show w' and `show c' should show the appropriate
+parts of the General Public License.  Of course, your program's commands
+might be different; for a GUI interface, you would use an "about box".
+
+  You should also get your employer (if you work as a programmer) or school,
+if any, to sign a "copyright disclaimer" for the program, if necessary.
+For more information on this, and how to apply and follow the GNU GPL, see
+<http://www.gnu.org/licenses/>.
+
+  The GNU General Public License does not permit incorporating your program
+into proprietary programs.  If your program is a subroutine library, you
+may consider it more useful to permit linking proprietary applications with
+the library.  If this is what you want to do, use the GNU Lesser General
+Public License instead of this License.  But first, please read
+<http://www.gnu.org/philosophy/why-not-lgpl.html>.
+
+----------------------------------------------------------------------
+
+                             MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</script>
 <script type="text/plain" id="libheif-code">var libheif=(()=>{var x7=Object.create;var CA=Object.defineProperty;var L7=Object.getOwnPropertyDescriptor;var O7=Object.getOwnPropertyNames;var b7=Object.getPrototypeOf,y7=Object.prototype.hasOwnProperty;var P7=(f=>typeof require!="undefined"?require:typeof Proxy!="undefined"?new Proxy(f,{get:(q,O)=>(typeof require!="undefined"?require:q)[O]}):f)(function(f){if(typeof require!="undefined")return require.apply(this,arguments);throw Error('Dynamic require of "'+f+'" is not supported')});var oj=(f,q)=>()=>(q||f((q={exports:{}}).exports,q),q.exports),S7=(f,q)=>{for(var O in q)CA(f,O,{get:q[O],enumerable:!0})},Zj=(f,q,O,M)=>{if(q&&typeof q=="object"||typeof q=="function")for(let e of O7(q))!y7.call(f,e)&&e!==O&&CA(f,e,{get:()=>q[e],enumerable:!(M=L7(q,e))||M.enumerable});return f};var C7=(f,q,O)=>(O=f!=null?x7(b7(f)):{},Zj(q||!f||!f.__esModule?CA(O,"default",{value:f,enumerable:!0}):O,f)),w7=f=>Zj(CA({},"__esModule",{value:!0}),f);var Qj=(()=>{for(var f=new Uint8Array(128),q=0;q<64;q++)f[q<26?q+65:q<52?q+71:q<62?q-4:q*4-205]=q;return O=>{for(var M=O.length,e=new Uint8Array((M-(O[M-1]=="=")-(O[M-2]=="="))*3/4|0),W=0,AA=0;W<M;){var sj=f[O.charCodeAt(W++)],mA=f[O.charCodeAt(W++)],jA=f[O.charCodeAt(W++)],aA=f[O.charCodeAt(W++)];e[AA++]=sj<<2|mA>>4,e[AA++]=mA<<4|jA>>2,e[AA++]=jA<<6|aA}return e}})();var j6=oj((oo,A6)=>{A6.exports={}});var e6=oj((no,t6)=>{t6.exports={}});var B6=oj((r6,nj)=>{var k6=(()=>{var f,q=typeof document!="undefined"?(f=document.currentScript)==null?void 0:f.src:void 0;return typeof __filename!="undefined"&&(q||(q=__filename)),function(O={}){var M,e=O,W,AA,sj=new Promise((A,j)=>{W=A,AA=j}),mA=typeof window=="object",jA=typeof importScripts=="function",aA=typeof process=="object"&&typeof process.versions=="object"&&typeof process.versions.node=="string",Gj=Object.assign({},e),dj=[],wA="./this.program",pj=(A,j)=>{throw j},K="";function _6(A){return e.locateFile?e.locateFile(A,K):K+A}var _A,DA,HA;if(aA){var JA=j6(),hj=e6();K=__dirname+"/",_A=(A,j)=>(A=RA(A)?new URL(A):hj.normalize(A),JA.readFileSync(A,j?void 0:"utf8")),HA=A=>{var j=_A(A,!0);return j.buffer||(j=new Uint8Array(j)),j},DA=(A,j,t,k=!0)=>{A=RA(A)?new URL(A):hj.normalize(A),JA.readFile(A,k?void 0:"utf8",(l,a)=>{l?t(l):j(k?a.buffer:a)})},!e.thisProgram&&process.argv.length>1&&(wA=process.argv[1].replace(/\\/g,"/")),dj=process.argv.slice(2),pj=(A,j)=>{throw process.exitCode=A,j}}else(mA||jA)&&(jA?K=self.location.href:typeof document!="undefined"&&document.currentScript&&(K=document.currentScript.src),q&&(K=q),K.startsWith("blob:")?K="":K=K.substr(0,K.replace(/[?#].*/,"").lastIndexOf("/")+1),_A=A=>{var j=new XMLHttpRequest;return j.open("GET",A,!1),j.send(null),j.responseText},jA&&(HA=A=>{var j=new XMLHttpRequest;return j.open("GET",A,!1),j.responseType="arraybuffer",j.send(null),new Uint8Array(j.response)}),DA=(A,j,t)=>{if(RA(A)){var k=new XMLHttpRequest;k.open("GET",A,!0),k.responseType="arraybuffer",k.onload=()=>{if(k.status==200||k.status==0&&k.response){j(k.response);return}t()},k.onerror=t,k.send(null);return}fetch(A,{credentials:"same-origin"}).then(l=>l.ok?l.arrayBuffer():Promise.reject(new Error(l.status+" : "+l.url))).then(j,t)});var KA=e.print||console.log.bind(console),iA=e.printErr||console.error.bind(console);Object.assign(e,Gj),Gj=null,e.arguments&&(dj=e.arguments),e.thisProgram&&(wA=e.thisProgram),e.quit&&(pj=e.quit);var MA;e.wasmBinary&&(MA=e.wasmBinary);var NA,cj=!1,i6,y,S,z,EA,$,N,$j,uj;function mj(){var A=NA.buffer;e.HEAP8=y=new Int8Array(A),e.HEAP16=z=new Int16Array(A),e.HEAPU8=S=new Uint8Array(A),e.HEAPU16=EA=new Uint16Array(A),e.HEAP32=$=new Int32Array(A),e.HEAPU32=N=new Uint32Array(A),e.HEAPF32=$j=new Float32Array(A),e.HEAPF64=uj=new Float64Array(A)}var Hj=[],Nj=[],qj=[],E6=!1;function o6(){if(e.preRun)for(typeof e.preRun=="function"&&(e.preRun=[e.preRun]);e.preRun.length;)G6(e.preRun.shift());zA(Hj)}function n6(){E6=!0,!e.noFSInit&&!B.init.initialized&&B.init(),B.ignorePermissions=!1,Z.init(),zA(Nj)}function s6(){if(e.postRun)for(typeof e.postRun=="function"&&(e.postRun=[e.postRun]);e.postRun.length;)p6(e.postRun.shift());zA(qj)}function G6(A){Hj.unshift(A)}function d6(A){Nj.unshift(A)}function p6(A){qj.unshift(A)}var tA=0,XA=null,oA=null;function M7(A){return A}function TA(A){var j;tA++,(j=e.monitorRunDependencies)==null||j.call(e,tA)}function qA(A){var j;if(tA--,(j=e.monitorRunDependencies)==null||j.call(e,tA),tA==0&&(XA!==null&&(clearInterval(XA),XA=null),oA)){var t=oA;oA=null,t()}}function nA(A){var j;(j=e.onAbort)==null||j.call(e,A),A="Aborted("+A+")",iA(A),cj=!0,i6=1,A+=". Build with -sASSERTIONS for more info.";var t=new WebAssembly.RuntimeError(A);throw AA(t),t}var h6="data:application/octet-stream;base64,",c6=A=>A.startsWith(h6),RA=A=>A.startsWith("file://");function $6(){var A="libheif.wasm";return c6(A)?A:_6(A)}var fA;function u6(A){if(A==fA&&MA)return new Uint8Array(MA);if(HA)return HA(A);throw'sync fetching of the wasm failed: you can preload it to Module["wasmBinary"] manually, or emcc.py will do that for you when generating HTML (but not JS)'}function m6(A,j){var t,k=u6(A);t=new WebAssembly.Module(k);var l=new WebAssembly.Instance(t,j);return[l,t]}function H6(){return{a:f7}}function N6(){var A=H6();function j(k,l){return r=k.exports,NA=r.Q,mj(),Sj=r.T,d6(r.R),qA("wasm-instantiate"),r}if(TA("wasm-instantiate"),e.instantiateWasm)try{return e.instantiateWasm(A,j)}catch(k){iA(`Module.instantiateWasm callback failed with error: ${k}`),AA(k)}fA||(fA=$6());var t=m6(fA,A);return j(t[0])}var H,P,zA=A=>{for(;A.length>0;)A.shift()(e)},X7=e.noExitRuntime||!0,fj=typeof TextDecoder!="undefined"?new TextDecoder("utf8"):void 0,rA=(A,j,t)=>{for(var k=j+t,l=j;A[l]&&!(l>=k);)++l;if(l-j>16&&A.buffer&&fj)return fj.decode(A.subarray(j,l));for(var a="";j<l;){var _=A[j++];if(!(_&128)){a+=String.fromCharCode(_);continue}var i=A[j++]&63;if((_&224)==192){a+=String.fromCharCode((_&31)<<6|i);continue}var E=A[j++]&63;if((_&240)==224?_=(_&15)<<12|i<<6|E:_=(_&7)<<18|i<<12|E<<6|A[j++]&63,_<65536)a+=String.fromCharCode(_);else{var n=_-65536;a+=String.fromCharCode(55296|n>>10,56320|n&1023)}}return a},eA=(A,j)=>A?rA(S,A,j):"",q6=(A,j,t,k)=>{nA(`Assertion failed: ${eA(A)}, at: `+[j?eA(j):"unknown filename",t,k?eA(k):"unknown function"])};class f6{constructor(j){this.excPtr=j,this.ptr=j-24}set_type(j){N[this.ptr+4>>2]=j}get_type(){return N[this.ptr+4>>2]}set_destructor(j){N[this.ptr+8>>2]=j}get_destructor(){return N[this.ptr+8>>2]}set_caught(j){j=j?1:0,y[this.ptr+12]=j}get_caught(){return y[this.ptr+12]!=0}set_rethrown(j){j=j?1:0,y[this.ptr+13]=j}get_rethrown(){return y[this.ptr+13]!=0}init(j,t){this.set_adjusted_ptr(0),this.set_type(j),this.set_destructor(t)}set_adjusted_ptr(j){N[this.ptr+16>>2]=j}get_adjusted_ptr(){return N[this.ptr+16>>2]}get_exception_ptr(){var j=I7(this.get_type());if(j)return N[this.excPtr>>2];var t=this.get_adjusted_ptr();return t!==0?t:this.excPtr}}var Fj=0,F6=0,I6=(A,j,t)=>{var k=new f6(A);throw k.init(j,t),Fj=A,F6++,Fj};function FA(){var A=$[+C.varargs>>2];return C.varargs+=4,A}var BA=FA,v={isAbs:A=>A.charAt(0)==="/",splitPath:A=>{var j=/^(\/?|)([\s\S]*?)((?:\.{1,2}|[^\/]+?|)(\.[^.\/]*|))(?:[\/]*)$/;return j.exec(A).slice(1)},normalizeArray:(A,j)=>{for(var t=0,k=A.length-1;k>=0;k--){var l=A[k];l==="."?A.splice(k,1):l===".."?(A.splice(k,1),t++):t&&(A.splice(k,1),t--)}if(j)for(;t;t--)A.unshift("..");return A},normalize:A=>{var j=v.isAbs(A),t=A.substr(-1)==="/";return A=v.normalizeArray(A.split("/").filter(k=>!!k),!j).join("/"),!A&&!j&&(A="."),A&&t&&(A+="/"),(j?"/":"")+A},dirname:A=>{var j=v.splitPath(A),t=j[0],k=j[1];return!t&&!k?".":(k&&(k=k.substr(0,k.length-1)),t+k)},basename:A=>{if(A==="/")return"/";A=v.normalize(A),A=A.replace(/\/$/,"");var j=A.lastIndexOf("/");return j===-1?A:A.substr(j+1)},join:(...A)=>v.normalize(A.join("/")),join2:(A,j)=>v.normalize(A+"/"+j)},v6=()=>{if(typeof crypto=="object"&&typeof crypto.getRandomValues=="function")return k=>crypto.getRandomValues(k);if(aA)try{var A=P7("crypto"),j=A.randomFillSync;if(j)return k=>A.randomFillSync(k);var t=A.randomBytes;return k=>(k.set(t(k.byteLength)),k)}catch{}nA("initRandomDevice")},Ij=A=>(Ij=v6())(A),V={resolve:(...A)=>{for(var j="",t=!1,k=A.length-1;k>=-1&&!t;k--){var l=k>=0?A[k]:B.cwd();if(typeof l!="string")throw new TypeError("Arguments to path.resolve must be strings");if(!l)return"";j=l+"/"+j,t=v.isAbs(l)}return j=v.normalizeArray(j.split("/").filter(a=>!!a),!t).join("/"),(t?"/":"")+j||"."},relative:(A,j)=>{A=V.resolve(A).substr(1),j=V.resolve(j).substr(1);function t(n){for(var s=0;s<n.length&&n[s]==="";s++);for(var h=n.length-1;h>=0&&n[h]==="";h--);return s>h?[]:n.slice(s,h-s+1)}for(var k=t(A.split("/")),l=t(j.split("/")),a=Math.min(k.length,l.length),_=a,i=0;i<a;i++)if(k[i]!==l[i]){_=i;break}for(var E=[],i=_;i<k.length;i++)E.push("..");return E=E.concat(l.slice(_)),E.join("/")}},VA=[],UA=A=>{for(var j=0,t=0;t<A.length;++t){var k=A.charCodeAt(t);k<=127?j++:k<=2047?j+=2:k>=55296&&k<=57343?(j+=4,++t):j+=3}return j},YA=(A,j,t,k)=>{if(!(k>0))return 0;for(var l=t,a=t+k-1,_=0;_<A.length;++_){var i=A.charCodeAt(_);if(i>=55296&&i<=57343){var E=A.charCodeAt(++_);i=65536+((i&1023)<<10)|E&1023}if(i<=127){if(t>=a)break;j[t++]=i}else if(i<=2047){if(t+1>=a)break;j[t++]=192|i>>6,j[t++]=128|i&63}else if(i<=65535){if(t+2>=a)break;j[t++]=224|i>>12,j[t++]=128|i>>6&63,j[t++]=128|i&63}else{if(t+3>=a)break;j[t++]=240|i>>18,j[t++]=128|i>>12&63,j[t++]=128|i>>6&63,j[t++]=128|i&63}}return j[t]=0,t-l};function IA(A,j,t){var k=t>0?t:UA(A)+1,l=new Array(k),a=YA(A,l,0,l.length);return j&&(l.length=a),l}var g6=()=>{if(!VA.length){var A=null;if(aA){var j=256,t=Buffer.alloc(j),k=0,l=process.stdin.fd;try{k=JA.readSync(l,t,0,j)}catch(a){if(a.toString().includes("EOF"))k=0;else throw a}k>0&&(A=t.slice(0,k).toString("utf-8"))}else typeof window!="undefined"&&typeof window.prompt=="function"&&(A=window.prompt("Input: "),A!==null&&(A+=`
 `));if(!A)return null;VA=IA(A,!0)}return VA.shift()},Z={ttys:[],init(){},shutdown(){},register(A,j){Z.ttys[A]={input:[],output:[],ops:j},B.registerDevice(A,Z.stream_ops)},stream_ops:{open(A){var j=Z.ttys[A.node.rdev];if(!j)throw new B.ErrnoError(43);A.tty=j,A.seekable=!1},close(A){A.tty.ops.fsync(A.tty)},fsync(A){A.tty.ops.fsync(A.tty)},read(A,j,t,k,l){if(!A.tty||!A.tty.ops.get_char)throw new B.ErrnoError(60);for(var a=0,_=0;_<k;_++){var i;try{i=A.tty.ops.get_char(A.tty)}catch{throw new B.ErrnoError(29)}if(i===void 0&&a===0)throw new B.ErrnoError(6);if(i==null)break;a++,j[t+_]=i}return a&&(A.node.timestamp=Date.now()),a},write(A,j,t,k,l){if(!A.tty||!A.tty.ops.put_char)throw new B.ErrnoError(60);try{for(var a=0;a<k;a++)A.tty.ops.put_char(A.tty,j[t+a])}catch{throw new B.ErrnoError(29)}return k&&(A.node.timestamp=Date.now()),a}},default_tty_ops:{get_char(A){return g6()},put_char(A,j){j===null||j===10?(KA(rA(A.output,0)),A.output=[]):j!=0&&A.output.push(j)},fsync(A){A.output&&A.output.length>0&&(KA(rA(A.output,0)),A.output=[])},ioctl_tcgets(A){return{c_iflag:25856,c_oflag:5,c_cflag:191,c_lflag:35387,c_cc:[3,28,127,21,4,0,1,0,17,19,26,0,18,15,23,22,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},ioctl_tcsets(A,j,t){return 0},ioctl_tiocgwinsz(A){return[24,80]}},default_tty1_ops:{put_char(A,j){j===null||j===10?(iA(rA(A.output,0)),A.output=[]):j!=0&&A.output.push(j)},fsync(A){A.output&&A.output.length>0&&(iA(rA(A.output,0)),A.output=[])}}},vj=A=>{nA()},m={ops_table:null,mount(A){return m.createNode(null,"/",16895,0)},createNode(A,j,t,k){if(B.isBlkdev(t)||B.isFIFO(t))throw new B.ErrnoError(63);m.ops_table||(m.ops_table={dir:{node:{getattr:m.node_ops.getattr,setattr:m.node_ops.setattr,lookup:m.node_ops.lookup,mknod:m.node_ops.mknod,rename:m.node_ops.rename,unlink:m.node_ops.unlink,rmdir:m.node_ops.rmdir,readdir:m.node_ops.readdir,symlink:m.node_ops.symlink},stream:{llseek:m.stream_ops.llseek}},file:{node:{getattr:m.node_ops.getattr,setattr:m.node_ops.setattr},stream:{llseek:m.stream_ops.llseek,read:m.stream_ops.read,write:m.stream_ops.write,allocate:m.stream_ops.allocate,mmap:m.stream_ops.mmap,msync:m.stream_ops.msync}},link:{node:{getattr:m.node_ops.getattr,setattr:m.node_ops.setattr,readlink:m.node_ops.readlink},stream:{}},chrdev:{node:{getattr:m.node_ops.getattr,setattr:m.node_ops.setattr},stream:B.chrdev_stream_ops}});var l=B.createNode(A,j,t,k);return B.isDir(l.mode)?(l.node_ops=m.ops_table.dir.node,l.stream_ops=m.ops_table.dir.stream,l.contents={}):B.isFile(l.mode)?(l.node_ops=m.ops_table.file.node,l.stream_ops=m.ops_table.file.stream,l.usedBytes=0,l.contents=null):B.isLink(l.mode)?(l.node_ops=m.ops_table.link.node,l.stream_ops=m.ops_table.link.stream):B.isChrdev(l.mode)&&(l.node_ops=m.ops_table.chrdev.node,l.stream_ops=m.ops_table.chrdev.stream),l.timestamp=Date.now(),A&&(A.contents[j]=l,A.timestamp=l.timestamp),l},getFileDataAsTypedArray(A){return A.contents?A.contents.subarray?A.contents.subarray(0,A.usedBytes):new Uint8Array(A.contents):new Uint8Array(0)},expandFileStorage(A,j){var t=A.contents?A.contents.length:0;if(!(t>=j)){var k=1048576;j=Math.max(j,t*(t<k?2:1.125)>>>0),t!=0&&(j=Math.max(j,256));var l=A.contents;A.contents=new Uint8Array(j),A.usedBytes>0&&A.contents.set(l.subarray(0,A.usedBytes),0)}},resizeFileStorage(A,j){if(A.usedBytes!=j)if(j==0)A.contents=null,A.usedBytes=0;else{var t=A.contents;A.contents=new Uint8Array(j),t&&A.contents.set(t.subarray(0,Math.min(j,A.usedBytes))),A.usedBytes=j}},node_ops:{getattr(A){var j={};return j.dev=B.isChrdev(A.mode)?A.id:1,j.ino=A.id,j.mode=A.mode,j.nlink=1,j.uid=0,j.gid=0,j.rdev=A.rdev,B.isDir(A.mode)?j.size=4096:B.isFile(A.mode)?j.size=A.usedBytes:B.isLink(A.mode)?j.size=A.link.length:j.size=0,j.atime=new Date(A.timestamp),j.mtime=new Date(A.timestamp),j.ctime=new Date(A.timestamp),j.blksize=4096,j.blocks=Math.ceil(j.size/j.blksize),j},setattr(A,j){j.mode!==void 0&&(A.mode=j.mode),j.timestamp!==void 0&&(A.timestamp=j.timestamp),j.size!==void 0&&m.resizeFileStorage(A,j.size)},lookup(A,j){throw B.genericErrors[44]},mknod(A,j,t,k){return m.createNode(A,j,t,k)},rename(A,j,t){if(B.isDir(A.mode)){var k;try{k=B.lookupNode(j,t)}catch{}if(k)for(var l in k.contents)throw new B.ErrnoError(55)}delete A.parent.contents[A.name],A.parent.timestamp=Date.now(),A.name=t,j.contents[t]=A,j.timestamp=A.parent.timestamp},unlink(A,j){delete A.contents[j],A.timestamp=Date.now()},rmdir(A,j){var t=B.lookupNode(A,j);for(var k in t.contents)throw new B.ErrnoError(55);delete A.contents[j],A.timestamp=Date.now()},readdir(A){var j=[".",".."];for(var t of Object.keys(A.contents))j.push(t);return j},symlink(A,j,t){var k=m.createNode(A,j,41471,0);return k.link=t,k},readlink(A){if(!B.isLink(A.mode))throw new B.ErrnoError(28);return A.link}},stream_ops:{read(A,j,t,k,l){var a=A.node.contents;if(l>=A.node.usedBytes)return 0;var _=Math.min(A.node.usedBytes-l,k);if(_>8&&a.subarray)j.set(a.subarray(l,l+_),t);else for(var i=0;i<_;i++)j[t+i]=a[l+i];return _},write(A,j,t,k,l,a){if(j.buffer===y.buffer&&(a=!1),!k)return 0;var _=A.node;if(_.timestamp=Date.now(),j.subarray&&(!_.contents||_.contents.subarray)){if(a)return _.contents=j.subarray(t,t+k),_.usedBytes=k,k;if(_.usedBytes===0&&l===0)return _.contents=j.slice(t,t+k),_.usedBytes=k,k;if(l+k<=_.usedBytes)return _.contents.set(j.subarray(t,t+k),l),k}if(m.expandFileStorage(_,l+k),_.contents.subarray&&j.subarray)_.contents.set(j.subarray(t,t+k),l);else for(var i=0;i<k;i++)_.contents[l+i]=j[t+i];return _.usedBytes=Math.max(_.usedBytes,l+k),k},llseek(A,j,t){var k=j;if(t===1?k+=A.position:t===2&&B.isFile(A.node.mode)&&(k+=A.node.usedBytes),k<0)throw new B.ErrnoError(28);return k},allocate(A,j,t){m.expandFileStorage(A.node,j+t),A.node.usedBytes=Math.max(A.node.usedBytes,j+t)},mmap(A,j,t,k,l){if(!B.isFile(A.node.mode))throw new B.ErrnoError(43);var a,_,i=A.node.contents;if(!(l&2)&&i.buffer===y.buffer)_=!1,a=i.byteOffset;else{if((t>0||t+j<i.length)&&(i.subarray?i=i.subarray(t,t+j):i=Array.prototype.slice.call(i,t,t+j)),_=!0,a=vj(j),!a)throw new B.ErrnoError(48);y.set(i,a)}return{ptr:a,allocated:_}},msync(A,j,t,k,l){return m.stream_ops.write(A,j,0,k,t,!1),0}}},x6=(A,j,t,k)=>{var l=k?"":`al ${A}`;DA(A,a=>{j(new Uint8Array(a)),l&&qA(l)},a=>{if(t)t();else throw`Loading data file "${A}" failed.`}),l&&TA(l)},L6=(A,j,t,k,l,a)=>{B.createDataFile(A,j,t,k,l,a)},O6=e.preloadPlugins||[],b6=(A,j,t,k)=>{typeof Browser!="undefined"&&Browser.init();var l=!1;return O6.forEach(a=>{l||a.canHandle(j)&&(a.handle(A,j,t,k),l=!0)}),l},y6=(A,j,t,k,l,a,_,i,E,n)=>{var s=j?V.resolve(v.join2(A,j)):A,h=`cp ${s}`;function d(G){function c(g){n==null||n(),i||L6(A,j,g,k,l,E),a==null||a(),qA(h)}b6(G,s,c,()=>{_==null||_(),qA(h)})||c(G)}TA(h),typeof t=="string"?x6(t,d,_):d(t)},P6=A=>{var j={r:0,"r+":2,w:577,"w+":578,a:1089,"a+":1090},t=j[A];if(typeof t=="undefined")throw new Error(`Unknown file open mode: ${A}`);return t},WA=(A,j)=>{var t=0;return A&&(t|=365),j&&(t|=146),t},B={root:null,mounts:[],devices:{},streams:[],nextInode:1,nameTable:null,currentPath:"/",initialized:!1,ignorePermissions:!0,ErrnoError:class{constructor(A){this.name="ErrnoError",this.errno=A}},genericErrors:{},filesystems:null,syncFSRequests:0,FSStream:class{constructor(){this.shared={}}get object(){return this.node}set object(A){this.node=A}get isRead(){return(this.flags&2097155)!==1}get isWrite(){return(this.flags&2097155)!==0}get isAppend(){return this.flags&1024}get flags(){return this.shared.flags}set flags(A){this.shared.flags=A}get position(){return this.shared.position}set position(A){this.shared.position=A}},FSNode:class{constructor(A,j,t,k){A||(A=this),this.parent=A,this.mount=A.mount,this.mounted=null,this.id=B.nextInode++,this.name=j,this.mode=t,this.node_ops={},this.stream_ops={},this.rdev=k,this.readMode=365,this.writeMode=146}get read(){return(this.mode&this.readMode)===this.readMode}set read(A){A?this.mode|=this.readMode:this.mode&=~this.readMode}get write(){return(this.mode&this.writeMode)===this.writeMode}set write(A){A?this.mode|=this.writeMode:this.mode&=~this.writeMode}get isFolder(){return B.isDir(this.mode)}get isDevice(){return B.isChrdev(this.mode)}},lookupPath(A,j={}){if(A=V.resolve(A),!A)return{path:"",node:null};var t={follow_mount:!0,recurse_count:0};if(j=Object.assign(t,j),j.recurse_count>8)throw new B.ErrnoError(32);for(var k=A.split("/").filter(h=>!!h),l=B.root,a="/",_=0;_<k.length;_++){var i=_===k.length-1;if(i&&j.parent)break;if(l=B.lookupNode(l,k[_]),a=v.join2(a,k[_]),B.isMountpoint(l)&&(!i||i&&j.follow_mount)&&(l=l.mounted.root),!i||j.follow)for(var E=0;B.isLink(l.mode);){var n=B.readlink(a);a=V.resolve(v.dirname(a),n);var s=B.lookupPath(a,{recurse_count:j.recurse_count+1});if(l=s.node,E++>40)throw new B.ErrnoError(32)}}return{path:a,node:l}},getPath(A){for(var j;;){if(B.isRoot(A)){var t=A.mount.mountpoint;return j?t[t.length-1]!=="/"?`${t}/${j}`:t+j:t}j=j?`${A.name}/${j}`:A.name,A=A.parent}},hashName(A,j){for(var t=0,k=0;k<j.length;k++)t=(t<<5)-t+j.charCodeAt(k)|0;return(A+t>>>0)%B.nameTable.length},hashAddNode(A){var j=B.hashName(A.parent.id,A.name);A.name_next=B.nameTable[j],B.nameTable[j]=A},hashRemoveNode(A){var j=B.hashName(A.parent.id,A.name);if(B.nameTable[j]===A)B.nameTable[j]=A.name_next;else for(var t=B.nameTable[j];t;){if(t.name_next===A){t.name_next=A.name_next;break}t=t.name_next}},lookupNode(A,j){var t=B.mayLookup(A);if(t)throw new B.ErrnoError(t);for(var k=B.hashName(A.id,j),l=B.nameTable[k];l;l=l.name_next){var a=l.name;if(l.parent.id===A.id&&a===j)return l}return B.lookup(A,j)},createNode(A,j,t,k){var l=new B.FSNode(A,j,t,k);return B.hashAddNode(l),l},destroyNode(A){B.hashRemoveNode(A)},isRoot(A){return A===A.parent},isMountpoint(A){return!!A.mounted},isFile(A){return(A&61440)===32768},isDir(A){return(A&61440)===16384},isLink(A){return(A&61440)===40960},isChrdev(A){return(A&61440)===8192},isBlkdev(A){return(A&61440)===24576},isFIFO(A){return(A&61440)===4096},isSocket(A){return(A&49152)===49152},flagsToPermissionString(A){var j=["r","w","rw"][A&3];return A&512&&(j+="w"),j},nodePermissions(A,j){return B.ignorePermissions?0:j.includes("r")&&!(A.mode&292)||j.includes("w")&&!(A.mode&146)||j.includes("x")&&!(A.mode&73)?2:0},mayLookup(A){if(!B.isDir(A.mode))return 54;var j=B.nodePermissions(A,"x");return j||(A.node_ops.lookup?0:2)},mayCreate(A,j){try{var t=B.lookupNode(A,j);return 20}catch{}return B.nodePermissions(A,"wx")},mayDelete(A,j,t){var k;try{k=B.lookupNode(A,j)}catch(a){return a.errno}var l=B.nodePermissions(A,"wx");if(l)return l;if(t){if(!B.isDir(k.mode))return 54;if(B.isRoot(k)||B.getPath(k)===B.cwd())return 10}else if(B.isDir(k.mode))return 31;return 0},mayOpen(A,j){return A?B.isLink(A.mode)?32:B.isDir(A.mode)&&(B.flagsToPermissionString(j)!=="r"||j&512)?31:B.nodePermissions(A,B.flagsToPermissionString(j)):44},MAX_OPEN_FDS:4096,nextfd(){for(var A=0;A<=B.MAX_OPEN_FDS;A++)if(!B.streams[A])return A;throw new B.ErrnoError(33)},getStreamChecked(A){var j=B.getStream(A);if(!j)throw new B.ErrnoError(8);return j},getStream:A=>B.streams[A],createStream(A,j=-1){return A=Object.assign(new B.FSStream,A),j==-1&&(j=B.nextfd()),A.fd=j,B.streams[j]=A,A},closeStream(A){B.streams[A]=null},dupStream(A,j=-1){var t,k,l=B.createStream(A,j);return(k=(t=l.stream_ops)==null?void 0:t.dup)==null||k.call(t,l),l},chrdev_stream_ops:{open(A){var j,t,k=B.getDevice(A.node.rdev);A.stream_ops=k.stream_ops,(t=(j=A.stream_ops).open)==null||t.call(j,A)},llseek(){throw new B.ErrnoError(70)}},major:A=>A>>8,minor:A=>A&255,makedev:(A,j)=>A<<8|j,registerDevice(A,j){B.devices[A]={stream_ops:j}},getDevice:A=>B.devices[A],getMounts(A){for(var j=[],t=[A];t.length;){var k=t.pop();j.push(k),t.push(...k.mounts)}return j},syncfs(A,j){typeof A=="function"&&(j=A,A=!1),B.syncFSRequests++,B.syncFSRequests>1&&iA(`warning: ${B.syncFSRequests} FS.syncfs operations in flight at once, probably just doing extra work`);var t=B.getMounts(B.root.mount),k=0;function l(_){return B.syncFSRequests--,j(_)}function a(_){if(_)return a.errored?void 0:(a.errored=!0,l(_));++k>=t.length&&l(null)}t.forEach(_=>{if(!_.type.syncfs)return a(null);_.type.syncfs(_,A,a)})},mount(A,j,t){var k=t==="/",l=!t,a;if(k&&B.root)throw new B.ErrnoError(10);if(!k&&!l){var _=B.lookupPath(t,{follow_mount:!1});if(t=_.path,a=_.node,B.isMountpoint(a))throw new B.ErrnoError(10);if(!B.isDir(a.mode))throw new B.ErrnoError(54)}var i={type:A,opts:j,mountpoint:t,mounts:[]},E=A.mount(i);return E.mount=i,i.root=E,k?B.root=E:a&&(a.mounted=i,a.mount&&a.mount.mounts.push(i)),E},unmount(A){var j=B.lookupPath(A,{follow_mount:!1});if(!B.isMountpoint(j.node))throw new B.ErrnoError(28);var t=j.node,k=t.mounted,l=B.getMounts(k);Object.keys(B.nameTable).forEach(_=>{for(var i=B.nameTable[_];i;){var E=i.name_next;l.includes(i.mount)&&B.destroyNode(i),i=E}}),t.mounted=null;var a=t.mount.mounts.indexOf(k);t.mount.mounts.splice(a,1)},lookup(A,j){return A.node_ops.lookup(A,j)},mknod(A,j,t){var k=B.lookupPath(A,{parent:!0}),l=k.node,a=v.basename(A);if(!a||a==="."||a==="..")throw new B.ErrnoError(28);var _=B.mayCreate(l,a);if(_)throw new B.ErrnoError(_);if(!l.node_ops.mknod)throw new B.ErrnoError(63);return l.node_ops.mknod(l,a,j,t)},create(A,j){return j=j!==void 0?j:438,j&=4095,j|=32768,B.mknod(A,j,0)},mkdir(A,j){return j=j!==void 0?j:511,j&=1023,j|=16384,B.mknod(A,j,0)},mkdirTree(A,j){for(var t=A.split("/"),k="",l=0;l<t.length;++l)if(t[l]){k+="/"+t[l];try{B.mkdir(k,j)}catch(a){if(a.errno!=20)throw a}}},mkdev(A,j,t){return typeof t=="undefined"&&(t=j,j=438),j|=8192,B.mknod(A,j,t)},symlink(A,j){if(!V.resolve(A))throw new B.ErrnoError(44);var t=B.lookupPath(j,{parent:!0}),k=t.node;if(!k)throw new B.ErrnoError(44);var l=v.basename(j),a=B.mayCreate(k,l);if(a)throw new B.ErrnoError(a);if(!k.node_ops.symlink)throw new B.ErrnoError(63);return k.node_ops.symlink(k,l,A)},rename(A,j){var t=v.dirname(A),k=v.dirname(j),l=v.basename(A),a=v.basename(j),_,i,E;if(_=B.lookupPath(A,{parent:!0}),i=_.node,_=B.lookupPath(j,{parent:!0}),E=_.node,!i||!E)throw new B.ErrnoError(44);if(i.mount!==E.mount)throw new B.ErrnoError(75);var n=B.lookupNode(i,l),s=V.relative(A,k);if(s.charAt(0)!==".")throw new B.ErrnoError(28);if(s=V.relative(j,t),s.charAt(0)!==".")throw new B.ErrnoError(55);var h;try{h=B.lookupNode(E,a)}catch{}if(n!==h){var d=B.isDir(n.mode),G=B.mayDelete(i,l,d);if(G)throw new B.ErrnoError(G);if(G=h?B.mayDelete(E,a,d):B.mayCreate(E,a),G)throw new B.ErrnoError(G);if(!i.node_ops.rename)throw new B.ErrnoError(63);if(B.isMountpoint(n)||h&&B.isMountpoint(h))throw new B.ErrnoError(10);if(E!==i&&(G=B.nodePermissions(i,"w"),G))throw new B.ErrnoError(G);B.hashRemoveNode(n);try{i.node_ops.rename(n,E,a),n.parent=E}catch(c){throw c}finally{B.hashAddNode(n)}}},rmdir(A){var j=B.lookupPath(A,{parent:!0}),t=j.node,k=v.basename(A),l=B.lookupNode(t,k),a=B.mayDelete(t,k,!0);if(a)throw new B.ErrnoError(a);if(!t.node_ops.rmdir)throw new B.ErrnoError(63);if(B.isMountpoint(l))throw new B.ErrnoError(10);t.node_ops.rmdir(t,k),B.destroyNode(l)},readdir(A){var j=B.lookupPath(A,{follow:!0}),t=j.node;if(!t.node_ops.readdir)throw new B.ErrnoError(54);return t.node_ops.readdir(t)},unlink(A){var j=B.lookupPath(A,{parent:!0}),t=j.node;if(!t)throw new B.ErrnoError(44);var k=v.basename(A),l=B.lookupNode(t,k),a=B.mayDelete(t,k,!1);if(a)throw new B.ErrnoError(a);if(!t.node_ops.unlink)throw new B.ErrnoError(63);if(B.isMountpoint(l))throw new B.ErrnoError(10);t.node_ops.unlink(t,k),B.destroyNode(l)},readlink(A){var j=B.lookupPath(A),t=j.node;if(!t)throw new B.ErrnoError(44);if(!t.node_ops.readlink)throw new B.ErrnoError(28);return V.resolve(B.getPath(t.parent),t.node_ops.readlink(t))},stat(A,j){var t=B.lookupPath(A,{follow:!j}),k=t.node;if(!k)throw new B.ErrnoError(44);if(!k.node_ops.getattr)throw new B.ErrnoError(63);return k.node_ops.getattr(k)},lstat(A){return B.stat(A,!0)},chmod(A,j,t){var k;if(typeof A=="string"){var l=B.lookupPath(A,{follow:!t});k=l.node}else k=A;if(!k.node_ops.setattr)throw new B.ErrnoError(63);k.node_ops.setattr(k,{mode:j&4095|k.mode&-4096,timestamp:Date.now()})},lchmod(A,j){B.chmod(A,j,!0)},fchmod(A,j){var t=B.getStreamChecked(A);B.chmod(t.node,j)},chown(A,j,t,k){var l;if(typeof A=="string"){var a=B.lookupPath(A,{follow:!k});l=a.node}else l=A;if(!l.node_ops.setattr)throw new B.ErrnoError(63);l.node_ops.setattr(l,{timestamp:Date.now()})},lchown(A,j,t){B.chown(A,j,t,!0)},fchown(A,j,t){var k=B.getStreamChecked(A);B.chown(k.node,j,t)},truncate(A,j){if(j<0)throw new B.ErrnoError(28);var t;if(typeof A=="string"){var k=B.lookupPath(A,{follow:!0});t=k.node}else t=A;if(!t.node_ops.setattr)throw new B.ErrnoError(63);if(B.isDir(t.mode))throw new B.ErrnoError(31);if(!B.isFile(t.mode))throw new B.ErrnoError(28);var l=B.nodePermissions(t,"w");if(l)throw new B.ErrnoError(l);t.node_ops.setattr(t,{size:j,timestamp:Date.now()})},ftruncate(A,j){var t=B.getStreamChecked(A);if(!(t.flags&2097155))throw new B.ErrnoError(28);B.truncate(t.node,j)},utime(A,j,t){var k=B.lookupPath(A,{follow:!0}),l=k.node;l.node_ops.setattr(l,{timestamp:Math.max(j,t)})},open(A,j,t){if(A==="")throw new B.ErrnoError(44);j=typeof j=="string"?P6(j):j,j&64?(t=typeof t=="undefined"?438:t,t=t&4095|32768):t=0;var k;if(typeof A=="object")k=A;else{A=v.normalize(A);try{var l=B.lookupPath(A,{follow:!(j&131072)});k=l.node}catch{}}var a=!1;if(j&64)if(k){if(j&128)throw new B.ErrnoError(20)}else k=B.mknod(A,t,0),a=!0;if(!k)throw new B.ErrnoError(44);if(B.isChrdev(k.mode)&&(j&=-513),j&65536&&!B.isDir(k.mode))throw new B.ErrnoError(54);if(!a){var _=B.mayOpen(k,j);if(_)throw new B.ErrnoError(_)}j&512&&!a&&B.truncate(k,0),j&=-131713;var i=B.createStream({node:k,path:B.getPath(k),flags:j,seekable:!0,position:0,stream_ops:k.stream_ops,ungotten:[],error:!1});return i.stream_ops.open&&i.stream_ops.open(i),e.logReadFiles&&!(j&1)&&(B.readFiles||(B.readFiles={}),A in B.readFiles||(B.readFiles[A]=1)),i},close(A){if(B.isClosed(A))throw new B.ErrnoError(8);A.getdents&&(A.getdents=null);try{A.stream_ops.close&&A.stream_ops.close(A)}catch(j){throw j}finally{B.closeStream(A.fd)}A.fd=null},isClosed(A){return A.fd===null},llseek(A,j,t){if(B.isClosed(A))throw new B.ErrnoError(8);if(!A.seekable||!A.stream_ops.llseek)throw new B.ErrnoError(70);if(t!=0&&t!=1&&t!=2)throw new B.ErrnoError(28);return A.position=A.stream_ops.llseek(A,j,t),A.ungotten=[],A.position},read(A,j,t,k,l){if(k<0||l<0)throw new B.ErrnoError(28);if(B.isClosed(A))throw new B.ErrnoError(8);if((A.flags&2097155)===1)throw new B.ErrnoError(8);if(B.isDir(A.node.mode))throw new B.ErrnoError(31);if(!A.stream_ops.read)throw new B.ErrnoError(28);var a=typeof l!="undefined";if(!a)l=A.position;else if(!A.seekable)throw new B.ErrnoError(70);var _=A.stream_ops.read(A,j,t,k,l);return a||(A.position+=_),_},write(A,j,t,k,l,a){if(k<0||l<0)throw new B.ErrnoError(28);if(B.isClosed(A))throw new B.ErrnoError(8);if(!(A.flags&2097155))throw new B.ErrnoError(8);if(B.isDir(A.node.mode))throw new B.ErrnoError(31);if(!A.stream_ops.write)throw new B.ErrnoError(28);A.seekable&&A.flags&1024&&B.llseek(A,0,2);var _=typeof l!="undefined";if(!_)l=A.position;else if(!A.seekable)throw new B.ErrnoError(70);var i=A.stream_ops.write(A,j,t,k,l,a);return _||(A.position+=i),i},allocate(A,j,t){if(B.isClosed(A))throw new B.ErrnoError(8);if(j<0||t<=0)throw new B.ErrnoError(28);if(!(A.flags&2097155))throw new B.ErrnoError(8);if(!B.isFile(A.node.mode)&&!B.isDir(A.node.mode))throw new B.ErrnoError(43);if(!A.stream_ops.allocate)throw new B.ErrnoError(138);A.stream_ops.allocate(A,j,t)},mmap(A,j,t,k,l){if(k&2&&!(l&2)&&(A.flags&2097155)!==2)throw new B.ErrnoError(2);if((A.flags&2097155)===1)throw new B.ErrnoError(2);if(!A.stream_ops.mmap)throw new B.ErrnoError(43);return A.stream_ops.mmap(A,j,t,k,l)},msync(A,j,t,k,l){return A.stream_ops.msync?A.stream_ops.msync(A,j,t,k,l):0},ioctl(A,j,t){if(!A.stream_ops.ioctl)throw new B.ErrnoError(59);return A.stream_ops.ioctl(A,j,t)},readFile(A,j={}){if(j.flags=j.flags||0,j.encoding=j.encoding||"binary",j.encoding!=="utf8"&&j.encoding!=="binary")throw new Error(`Invalid encoding type "${j.encoding}"`);var t,k=B.open(A,j.flags),l=B.stat(A),a=l.size,_=new Uint8Array(a);return B.read(k,_,0,a,0),j.encoding==="utf8"?t=rA(_,0):j.encoding==="binary"&&(t=_),B.close(k),t},writeFile(A,j,t={}){t.flags=t.flags||577;var k=B.open(A,t.flags,t.mode);if(typeof j=="string"){var l=new Uint8Array(UA(j)+1),a=YA(j,l,0,l.length);B.write(k,l,0,a,void 0,t.canOwn)}else if(ArrayBuffer.isView(j))B.write(k,j,0,j.byteLength,void 0,t.canOwn);else throw new Error("Unsupported data type");B.close(k)},cwd:()=>B.currentPath,chdir(A){var j=B.lookupPath(A,{follow:!0});if(j.node===null)throw new B.ErrnoError(44);if(!B.isDir(j.node.mode))throw new B.ErrnoError(54);var t=B.nodePermissions(j.node,"x");if(t)throw new B.ErrnoError(t);B.currentPath=j.path},createDefaultDirectories(){B.mkdir("/tmp"),B.mkdir("/home"),B.mkdir("/home/web_user")},createDefaultDevices(){B.mkdir("/dev"),B.registerDevice(B.makedev(1,3),{read:()=>0,write:(k,l,a,_,i)=>_}),B.mkdev("/dev/null",B.makedev(1,3)),Z.register(B.makedev(5,0),Z.default_tty_ops),Z.register(B.makedev(6,0),Z.default_tty1_ops),B.mkdev("/dev/tty",B.makedev(5,0)),B.mkdev("/dev/tty1",B.makedev(6,0));var A=new Uint8Array(1024),j=0,t=()=>(j===0&&(j=Ij(A).byteLength),A[--j]);B.createDevice("/dev","random",t),B.createDevice("/dev","urandom",t),B.mkdir("/dev/shm"),B.mkdir("/dev/shm/tmp")},createSpecialDirectories(){B.mkdir("/proc");var A=B.mkdir("/proc/self");B.mkdir("/proc/self/fd"),B.mount({mount(){var j=B.createNode(A,"fd",16895,73);return j.node_ops={lookup(t,k){var l=+k,a=B.getStreamChecked(l),_={parent:null,mount:{mountpoint:"fake"},node_ops:{readlink:()=>a.path}};return _.parent=_,_}},j}},{},"/proc/self/fd")},createStandardStreams(){e.stdin?B.createDevice("/dev","stdin",e.stdin):B.symlink("/dev/tty","/dev/stdin"),e.stdout?B.createDevice("/dev","stdout",null,e.stdout):B.symlink("/dev/tty","/dev/stdout"),e.stderr?B.createDevice("/dev","stderr",null,e.stderr):B.symlink("/dev/tty1","/dev/stderr");var A=B.open("/dev/stdin",0),j=B.open("/dev/stdout",1),t=B.open("/dev/stderr",1)},staticInit(){[44].forEach(A=>{B.genericErrors[A]=new B.ErrnoError(A),B.genericErrors[A].stack="<generic error, no stack>"}),B.nameTable=new Array(4096),B.mount(m,{},"/"),B.createDefaultDirectories(),B.createDefaultDevices(),B.createSpecialDirectories(),B.filesystems={MEMFS:m}},init(A,j,t){B.init.initialized=!0,e.stdin=A||e.stdin,e.stdout=j||e.stdout,e.stderr=t||e.stderr,B.createStandardStreams()},quit(){B.init.initialized=!1;for(var A=0;A<B.streams.length;A++){var j=B.streams[A];j&&B.close(j)}},findObject(A,j){var t=B.analyzePath(A,j);return t.exists?t.object:null},analyzePath(A,j){try{var t=B.lookupPath(A,{follow:!j});A=t.path}catch{}var k={isRoot:!1,exists:!1,error:0,name:null,path:null,object:null,parentExists:!1,parentPath:null,parentObject:null};try{var t=B.lookupPath(A,{parent:!0});k.parentExists=!0,k.parentPath=t.path,k.parentObject=t.node,k.name=v.basename(A),t=B.lookupPath(A,{follow:!j}),k.exists=!0,k.path=t.path,k.object=t.node,k.name=t.node.name,k.isRoot=t.path==="/"}catch(l){k.error=l.errno}return k},createPath(A,j,t,k){A=typeof A=="string"?A:B.getPath(A);for(var l=j.split("/").reverse();l.length;){var a=l.pop();if(a){var _=v.join2(A,a);try{B.mkdir(_)}catch{}A=_}}return _},createFile(A,j,t,k,l){var a=v.join2(typeof A=="string"?A:B.getPath(A),j),_=WA(k,l);return B.create(a,_)},createDataFile(A,j,t,k,l,a){var _=j;A&&(A=typeof A=="string"?A:B.getPath(A),_=j?v.join2(A,j):A);var i=WA(k,l),E=B.create(_,i);if(t){if(typeof t=="string"){for(var n=new Array(t.length),s=0,h=t.length;s<h;++s)n[s]=t.charCodeAt(s);t=n}B.chmod(E,i|146);var d=B.open(E,577);B.write(d,t,0,t.length,0,a),B.close(d),B.chmod(E,i)}},createDevice(A,j,t,k){var l=v.join2(typeof A=="string"?A:B.getPath(A),j),a=WA(!!t,!!k);B.createDevice.major||(B.createDevice.major=64);var _=B.makedev(B.createDevice.major++,0);return B.registerDevice(_,{open(i){i.seekable=!1},close(i){var E;(E=k==null?void 0:k.buffer)!=null&&E.length&&k(10)},read(i,E,n,s,h){for(var d=0,G=0;G<s;G++){var c;try{c=t()}catch{throw new B.ErrnoError(29)}if(c===void 0&&d===0)throw new B.ErrnoError(6);if(c==null)break;d++,E[n+G]=c}return d&&(i.node.timestamp=Date.now()),d},write(i,E,n,s,h){for(var d=0;d<s;d++)try{k(E[n+d])}catch{throw new B.ErrnoError(29)}return s&&(i.node.timestamp=Date.now()),d}}),B.mkdev(l,a,_)},forceLoadFile(A){if(A.isDevice||A.isFolder||A.link||A.contents)return!0;if(typeof XMLHttpRequest!="undefined")throw new Error("Lazy loading should have been performed (contents set) in createLazyFile, but it was not. Lazy loading only works in web workers. Use --embed-file or --preload-file in emcc on the main thread.");if(_A)try{A.contents=IA(_A(A.url),!0),A.usedBytes=A.contents.length}catch{throw new B.ErrnoError(29)}else throw new Error("Cannot load without read() or XMLHttpRequest.")},createLazyFile(A,j,t,k,l){class a{constructor(){this.lengthKnown=!1,this.chunks=[]}get(G){if(!(G>this.length-1||G<0)){var c=G%this.chunkSize,g=G/this.chunkSize|0;return this.getter(g)[c]}}setDataGetter(G){this.getter=G}cacheLength(){var G=new XMLHttpRequest;if(G.open("HEAD",t,!1),G.send(null),!(G.status>=200&&G.status<300||G.status===304))throw new Error("Couldn't load "+t+". Status: "+G.status);var c=Number(G.getResponseHeader("Content-length")),g,b=(g=G.getResponseHeader("Accept-Ranges"))&&g==="bytes",I=(g=G.getResponseHeader("Content-Encoding"))&&g==="gzip",o=1024*1024;b||(o=c);var p=(u,D)=>{if(u>D)throw new Error("invalid range ("+u+", "+D+") or no bytes requested!");if(D>c-1)throw new Error("only "+c+" bytes available! programmer error!");var L=new XMLHttpRequest;if(L.open("GET",t,!1),c!==o&&L.setRequestHeader("Range","bytes="+u+"-"+D),L.responseType="arraybuffer",L.overrideMimeType&&L.overrideMimeType("text/plain; charset=x-user-defined"),L.send(null),!(L.status>=200&&L.status<300||L.status===304))throw new Error("Couldn't load "+t+". Status: "+L.status);return L.response!==void 0?new Uint8Array(L.response||[]):IA(L.responseText||"",!0)},x=this;x.setDataGetter(u=>{var D=u*o,L=(u+1)*o-1;if(L=Math.min(L,c-1),typeof x.chunks[u]=="undefined"&&(x.chunks[u]=p(D,L)),typeof x.chunks[u]=="undefined")throw new Error("doXHR failed!");return x.chunks[u]}),(I||!c)&&(o=c=1,c=this.getter(0).length,o=c,KA("LazyFiles on gzip forces download of the whole file when length is accessed")),this._length=c,this._chunkSize=o,this.lengthKnown=!0}get length(){return this.lengthKnown||this.cacheLength(),this._length}get chunkSize(){return this.lengthKnown||this.cacheLength(),this._chunkSize}}if(typeof XMLHttpRequest!="undefined"){if(!jA)throw"Cannot do synchronous binary XHRs outside webworkers in modern browsers. Use --embed-file or --preload-file in emcc";var _=new a,i={isDevice:!1,contents:_}}else var i={isDevice:!1,url:t};var E=B.createFile(A,j,i,k,l);i.contents?E.contents=i.contents:i.url&&(E.contents=null,E.url=i.url),Object.defineProperties(E,{usedBytes:{get:function(){return this.contents.length}}});var n={},s=Object.keys(E.stream_ops);s.forEach(d=>{var G=E.stream_ops[d];n[d]=(...c)=>(B.forceLoadFile(E),G(...c))});function h(d,G,c,g,b){var I=d.node.contents;if(b>=I.length)return 0;var o=Math.min(I.length-b,g);if(I.slice)for(var p=0;p<o;p++)G[c+p]=I[b+p];else for(var p=0;p<o;p++)G[c+p]=I.get(b+p);return o}return n.read=(d,G,c,g,b)=>(B.forceLoadFile(E),h(d,G,c,g,b)),n.mmap=(d,G,c,g,b)=>{B.forceLoadFile(E);var I=vj(G);if(!I)throw new B.ErrnoError(48);return h(d,y,I,G,c),{ptr:I,allocated:!0}},E.stream_ops=n,E}},C={DEFAULT_POLLMASK:5,calculateAt(A,j,t){if(v.isAbs(j))return j;var k;if(A===-100)k=B.cwd();else{var l=C.getStreamFromFD(A);k=l.path}if(j.length==0){if(!t)throw new B.ErrnoError(44);return k}return v.join2(k,j)},doStat(A,j,t){var k=A(j);$[t>>2]=k.dev,$[t+4>>2]=k.mode,N[t+8>>2]=k.nlink,$[t+12>>2]=k.uid,$[t+16>>2]=k.gid,$[t+20>>2]=k.rdev,P=[k.size>>>0,(H=k.size,+Math.abs(H)>=1?H>0?+Math.floor(H/4294967296)>>>0:~~+Math.ceil((H-+(~~H>>>0))/4294967296)>>>0:0)],$[t+24>>2]=P[0],$[t+28>>2]=P[1],$[t+32>>2]=4096,$[t+36>>2]=k.blocks;var l=k.atime.getTime(),a=k.mtime.getTime(),_=k.ctime.getTime();return P=[Math.floor(l/1e3)>>>0,(H=Math.floor(l/1e3),+Math.abs(H)>=1?H>0?+Math.floor(H/4294967296)>>>0:~~+Math.ceil((H-+(~~H>>>0))/4294967296)>>>0:0)],$[t+40>>2]=P[0],$[t+44>>2]=P[1],N[t+48>>2]=l%1e3*1e3,P=[Math.floor(a/1e3)>>>0,(H=Math.floor(a/1e3),+Math.abs(H)>=1?H>0?+Math.floor(H/4294967296)>>>0:~~+Math.ceil((H-+(~~H>>>0))/4294967296)>>>0:0)],$[t+56>>2]=P[0],$[t+60>>2]=P[1],N[t+64>>2]=a%1e3*1e3,P=[Math.floor(_/1e3)>>>0,(H=Math.floor(_/1e3),+Math.abs(H)>=1?H>0?+Math.floor(H/4294967296)>>>0:~~+Math.ceil((H-+(~~H>>>0))/4294967296)>>>0:0)],$[t+72>>2]=P[0],$[t+76>>2]=P[1],N[t+80>>2]=_%1e3*1e3,P=[k.ino>>>0,(H=k.ino,+Math.abs(H)>=1?H>0?+Math.floor(H/4294967296)>>>0:~~+Math.ceil((H-+(~~H>>>0))/4294967296)>>>0:0)],$[t+88>>2]=P[0],$[t+92>>2]=P[1],0},doMsync(A,j,t,k,l){if(!B.isFile(j.node.mode))throw new B.ErrnoError(43);if(k&2)return 0;var a=S.slice(A,A+t);B.msync(j,a,l,t,k)},getStreamFromFD(A){var j=B.getStreamChecked(A);return j},varargs:void 0,getStr(A){var j=eA(A);return j}};function S6(A,j,t){C.varargs=t;try{var k=C.getStreamFromFD(A);switch(j){case 0:{var l=FA();if(l<0)return-28;for(;B.streams[l];)l++;var a;return a=B.dupStream(k,l),a.fd}case 1:case 2:return 0;case 3:return k.flags;case 4:{var l=FA();return k.flags|=l,0}case 12:{var l=BA(),_=0;return z[l+_>>1]=2,0}case 13:case 14:return 0}return-28}catch(i){if(typeof B=="undefined"||i.name!=="ErrnoError")throw i;return-i.errno}}function C6(A,j,t){C.varargs=t;try{var k=C.getStreamFromFD(A);switch(j){case 21509:return k.tty?0:-59;case 21505:{if(!k.tty)return-59;if(k.tty.ops.ioctl_tcgets){var l=k.tty.ops.ioctl_tcgets(k),a=BA();$[a>>2]=l.c_iflag||0,$[a+4>>2]=l.c_oflag||0,$[a+8>>2]=l.c_cflag||0,$[a+12>>2]=l.c_lflag||0;for(var _=0;_<32;_++)y[a+_+17]=l.c_cc[_]||0;return 0}return 0}case 21510:case 21511:case 21512:return k.tty?0:-59;case 21506:case 21507:case 21508:{if(!k.tty)return-59;if(k.tty.ops.ioctl_tcsets){for(var a=BA(),i=$[a>>2],E=$[a+4>>2],n=$[a+8>>2],s=$[a+12>>2],h=[],_=0;_<32;_++)h.push(y[a+_+17]);return k.tty.ops.ioctl_tcsets(k.tty,j,{c_iflag:i,c_oflag:E,c_cflag:n,c_lflag:s,c_cc:h})}return 0}case 21519:{if(!k.tty)return-59;var a=BA();return $[a>>2]=0,0}case 21520:return k.tty?-28:-59;case 21531:{var a=BA();return B.ioctl(k,j,a)}case 21523:{if(!k.tty)return-59;if(k.tty.ops.ioctl_tiocgwinsz){var d=k.tty.ops.ioctl_tiocgwinsz(k.tty),a=BA();z[a>>1]=d[0],z[a+2>>1]=d[1]}return 0}case 21524:return k.tty?0:-59;case 21515:return k.tty?0:-59;default:return-28}}catch(G){if(typeof B=="undefined"||G.name!=="ErrnoError")throw G;return-G.errno}}function w6(A,j,t,k){C.varargs=k;try{j=C.getStr(j),j=C.calculateAt(A,j);var l=k?FA():0;return B.open(j,t,l).fd}catch(a){if(typeof B=="undefined"||a.name!=="ErrnoError")throw a;return-a.errno}}function D6(A,j,t){try{return j=C.getStr(j),j=C.calculateAt(A,j),t===0?B.unlink(j):t===512?B.rmdir(j):nA("Invalid flags passed to unlinkat"),0}catch(k){if(typeof B=="undefined"||k.name!=="ErrnoError")throw k;return-k.errno}}var J6=()=>{nA("")},vA={},ZA=A=>{for(;A.length;){var j=A.pop(),t=A.pop();t(j)}};function sA(A){return this.fromWireType(N[A>>2])}var lA={},kA={},gA={},gj,xA=A=>{throw new gj(A)},QA=(A,j,t)=>{A.forEach(function(i){gA[i]=j});function k(i){var E=t(i);E.length!==A.length&&xA("Mismatched type converter count");for(var n=0;n<A.length;++n)X(A[n],E[n])}var l=new Array(j.length),a=[],_=0;j.forEach((i,E)=>{kA.hasOwnProperty(i)?l[E]=kA[i]:(a.push(i),lA.hasOwnProperty(i)||(lA[i]=[]),lA[i].push(()=>{l[E]=kA[i],++_,_===a.length&&k(l)}))}),a.length===0&&k(l)},K6=A=>{var j=vA[A];delete vA[A];var t=j.rawConstructor,k=j.rawDestructor,l=j.fields,a=l.map(_=>_.getterReturnType).concat(l.map(_=>_.setterArgumentType));QA([A],a,_=>{var i={};return l.forEach((E,n)=>{var s=E.fieldName,h=_[n],d=E.getter,G=E.getterContext,c=_[n+l.length],g=E.setter,b=E.setterContext;i[s]={read:I=>h.fromWireType(d(G,I)),write:(I,o)=>{var p=[];g(b,I,c.toWireType(p,o)),ZA(p)}}}),[{name:j.name,fromWireType:E=>{var n={};for(var s in i)n[s]=i[s].read(E);return k(E),n},toWireType:(E,n)=>{for(var s in i)if(!(s in n))throw new TypeError(`Missing field: "${s}"`);var h=t();for(s in i)i[s].write(h,n[s]);return E!==null&&E.push(k,h),h},argPackAdvance:T,readValueFromPointer:sA,destructorFunction:k}]})},M6=(A,j,t,k,l)=>{},X6=()=>{for(var A=new Array(256),j=0;j<256;++j)A[j]=String.fromCharCode(j);xj=A},xj,w=A=>{for(var j="",t=A;S[t];)j+=xj[S[t++]];return j},GA,F=A=>{throw new GA(A)};function T6(A,j,t={}){var k=j.name;if(A||F(`type "${k}" must have a positive integer typeid pointer`),kA.hasOwnProperty(A)){if(t.ignoreDuplicateRegistrations)return;F(`Cannot register type '${k}' twice`)}if(kA[A]=j,delete gA[A],lA.hasOwnProperty(A)){var l=lA[A];delete lA[A],l.forEach(a=>a())}}function X(A,j,t={}){if(!("argPackAdvance"in j))throw new TypeError("registerType registeredInstance requires argPackAdvance");return T6(A,j,t)}var T=8,R6=(A,j,t,k)=>{j=w(j),X(A,{name:j,fromWireType:function(l){return!!l},toWireType:function(l,a){return a?t:k},argPackAdvance:T,readValueFromPointer:function(l){return this.fromWireType(S[l])},destructorFunction:null})},z6=A=>({count:A.count,deleteScheduled:A.deleteScheduled,preservePointerOnDelete:A.preservePointerOnDelete,ptr:A.ptr,ptrType:A.ptrType,smartPtr:A.smartPtr,smartPtrType:A.smartPtrType}),Aj=A=>{function j(t){return t.$$.ptrType.registeredClass.name}F(j(A)+" instance already deleted")},jj=!1,Lj=A=>{},V6=A=>{A.smartPtr?A.smartPtrType.rawDestructor(A.smartPtr):A.ptrType.registeredClass.rawDestructor(A.ptr)},Oj=A=>{A.count.value-=1;var j=A.count.value===0;j&&V6(A)},bj=(A,j,t)=>{if(j===t)return A;if(t.baseClass===void 0)return null;var k=bj(A,j,t.baseClass);return k===null?null:t.downcast(k)},yj={},U6=()=>Object.keys(hA).length,Y6=()=>{var A=[];for(var j in hA)hA.hasOwnProperty(j)&&A.push(hA[j]);return A},dA=[],tj=()=>{for(;dA.length;){var A=dA.pop();A.$$.deleteScheduled=!1,A.delete()}},pA,W6=A=>{pA=A,dA.length&&pA&&pA(tj)},Z6=()=>{e.getInheritedInstanceCount=U6,e.getLiveInheritedInstances=Y6,e.flushPendingDeletes=tj,e.setDelayFunction=W6},hA={},Q6=(A,j)=>{for(j===void 0&&F("ptr should not be undefined");A.baseClass;)j=A.upcast(j),A=A.baseClass;return j},At=(A,j)=>(j=Q6(A,j),hA[j]),LA=(A,j)=>{(!j.ptrType||!j.ptr)&&xA("makeClassHandle requires ptr and ptrType");var t=!!j.smartPtrType,k=!!j.smartPtr;return t!==k&&xA("Both smartPtrType and smartPtr must be specified"),j.count={value:1},cA(Object.create(A,{$$:{value:j,writable:!0}}))};function jt(A){var j=this.getPointee(A);if(!j)return this.destructor(A),null;var t=At(this.registeredClass,j);if(t!==void 0){if(t.$$.count.value===0)return t.$$.ptr=j,t.$$.smartPtr=A,t.clone();var k=t.clone();return this.destructor(A),k}function l(){return this.isSmartPointer?LA(this.registeredClass.instancePrototype,{ptrType:this.pointeeType,ptr:j,smartPtrType:this,smartPtr:A}):LA(this.registeredClass.instancePrototype,{ptrType:this,ptr:A})}var a=this.registeredClass.getActualType(j),_=yj[a];if(!_)return l.call(this);var i;this.isConst?i=_.constPointerType:i=_.pointerType;var E=bj(j,this.registeredClass,i.registeredClass);return E===null?l.call(this):this.isSmartPointer?LA(i.registeredClass.instancePrototype,{ptrType:i,ptr:E,smartPtrType:this,smartPtr:A}):LA(i.registeredClass.instancePrototype,{ptrType:i,ptr:E})}var cA=A=>typeof FinalizationRegistry=="undefined"?(cA=j=>j,A):(jj=new FinalizationRegistry(j=>{Oj(j.$$)}),cA=j=>{var t=j.$$,k=!!t.smartPtr;if(k){var l={$$:t};jj.register(j,l,j)}return j},Lj=j=>jj.unregister(j),cA(A)),tt=()=>{Object.assign(OA.prototype,{isAliasOf(A){if(!(this instanceof OA)||!(A instanceof OA))return!1;var j=this.$$.ptrType.registeredClass,t=this.$$.ptr;A.$$=A.$$;for(var k=A.$$.ptrType.registeredClass,l=A.$$.ptr;j.baseClass;)t=j.upcast(t),j=j.baseClass;for(;k.baseClass;)l=k.upcast(l),k=k.baseClass;return j===k&&t===l},clone(){if(this.$$.ptr||Aj(this),this.$$.preservePointerOnDelete)return this.$$.count.value+=1,this;var A=cA(Object.create(Object.getPrototypeOf(this),{$$:{value:z6(this.$$)}}));return A.$$.count.value+=1,A.$$.deleteScheduled=!1,A},delete(){this.$$.ptr||Aj(this),this.$$.deleteScheduled&&!this.$$.preservePointerOnDelete&&F("Object already scheduled for deletion"),Lj(this),Oj(this.$$),this.$$.preservePointerOnDelete||(this.$$.smartPtr=void 0,this.$$.ptr=void 0)},isDeleted(){return!this.$$.ptr},deleteLater(){return this.$$.ptr||Aj(this),this.$$.deleteScheduled&&!this.$$.preservePointerOnDelete&&F("Object already scheduled for deletion"),dA.push(this),dA.length===1&&pA&&pA(tj),this.$$.deleteScheduled=!0,this}})};function OA(){}var $A=(A,j)=>Object.defineProperty(j,"name",{value:A}),et=(A,j,t)=>{if(A[j].overloadTable===void 0){var k=A[j];A[j]=function(...l){return A[j].overloadTable.hasOwnProperty(l.length)||F(`Function '${t}' called with an invalid number of arguments (${l.length}) - expects one of (${A[j].overloadTable})!`),A[j].overloadTable[l.length].apply(this,l)},A[j].overloadTable=[],A[j].overloadTable[k.argCount]=k}},ej=(A,j,t)=>{e.hasOwnProperty(A)?((t===void 0||e[A].overloadTable!==void 0&&e[A].overloadTable[t]!==void 0)&&F(`Cannot register public name '${A}' twice`),et(e,A,A),e.hasOwnProperty(t)&&F(`Cannot register multiple overloads of a function with the same number of arguments (${t})!`),e[A].overloadTable[t]=j):(e[A]=j,t!==void 0&&(e[A].numArguments=t))},kt=48,rt=57,Bt=A=>{if(A===void 0)return"_unknown";A=A.replace(/[^a-zA-Z0-9_]/g,"$");var j=A.charCodeAt(0);return j>=kt&&j<=rt?`_${A}`:A};function lt(A,j,t,k,l,a,_,i){this.name=A,this.constructor=j,this.instancePrototype=t,this.rawDestructor=k,this.baseClass=l,this.getActualType=a,this.upcast=_,this.downcast=i,this.pureVirtualFunctions=[]}var kj=(A,j,t)=>{for(;j!==t;)j.upcast||F(`Expected null or instance of ${t.name}, got an instance of ${j.name}`),A=j.upcast(A),j=j.baseClass;return A};function at(A,j){if(j===null)return this.isReference&&F(`null is not a valid ${this.name}`),0;j.$$||F(`Cannot pass "${aj(j)}" as a ${this.name}`),j.$$.ptr||F(`Cannot pass deleted object as a pointer of type ${this.name}`);var t=j.$$.ptrType.registeredClass,k=kj(j.$$.ptr,t,this.registeredClass);return k}function _t(A,j){var t;if(j===null)return this.isReference&&F(`null is not a valid ${this.name}`),this.isSmartPointer?(t=this.rawConstructor(),A!==null&&A.push(this.rawDestructor,t),t):0;(!j||!j.$$)&&F(`Cannot pass "${aj(j)}" as a ${this.name}`),j.$$.ptr||F(`Cannot pass deleted object as a pointer of type ${this.name}`),!this.isConst&&j.$$.ptrType.isConst&&F(`Cannot convert argument of type ${j.$$.smartPtrType?j.$$.smartPtrType.name:j.$$.ptrType.name} to parameter type ${this.name}`);var k=j.$$.ptrType.registeredClass;if(t=kj(j.$$.ptr,k,this.registeredClass),this.isSmartPointer)switch(j.$$.smartPtr===void 0&&F("Passing raw pointer to smart pointer is illegal"),this.sharingPolicy){case 0:j.$$.smartPtrType===this?t=j.$$.smartPtr:F(`Cannot convert argument of type ${j.$$.smartPtrType?j.$$.smartPtrType.name:j.$$.ptrType.name} to parameter type ${this.name}`);break;case 1:t=j.$$.smartPtr;break;case 2:if(j.$$.smartPtrType===this)t=j.$$.smartPtr;else{var l=j.clone();t=this.rawShare(t,J.toHandle(()=>l.delete())),A!==null&&A.push(this.rawDestructor,t)}break;default:F("Unsupporting sharing policy")}return t}function it(A,j){if(j===null)return this.isReference&&F(`null is not a valid ${this.name}`),0;j.$$||F(`Cannot pass "${aj(j)}" as a ${this.name}`),j.$$.ptr||F(`Cannot pass deleted object as a pointer of type ${this.name}`),j.$$.ptrType.isConst&&F(`Cannot convert argument of type ${j.$$.ptrType.name} to parameter type ${this.name}`);var t=j.$$.ptrType.registeredClass,k=kj(j.$$.ptr,t,this.registeredClass);return k}var Et=()=>{Object.assign(bA.prototype,{getPointee(A){return this.rawGetPointee&&(A=this.rawGetPointee(A)),A},destructor(A){var j;(j=this.rawDestructor)==null||j.call(this,A)},argPackAdvance:T,readValueFromPointer:sA,fromWireType:jt})};function bA(A,j,t,k,l,a,_,i,E,n,s){this.name=A,this.registeredClass=j,this.isReference=t,this.isConst=k,this.isSmartPointer=l,this.pointeeType=a,this.sharingPolicy=_,this.rawGetPointee=i,this.rawConstructor=E,this.rawShare=n,this.rawDestructor=s,!l&&j.baseClass===void 0?k?(this.toWireType=at,this.destructorFunction=null):(this.toWireType=it,this.destructorFunction=null):this.toWireType=_t}var Pj=(A,j,t)=>{e.hasOwnProperty(A)||xA("Replacing nonexistent public symbol"),e[A].overloadTable!==void 0&&t!==void 0?e[A].overloadTable[t]=j:(e[A]=j,e[A].argCount=t)},ot=(A,j,t)=>{A=A.replace(/p/g,"i");var k=e["dynCall_"+A];return k(j,...t)},yA=[],Sj,Cj=A=>{var j=yA[A];return j||(A>=yA.length&&(yA.length=A+1),yA[A]=j=Sj.get(A)),j},nt=(A,j,t=[])=>{if(A.includes("j"))return ot(A,j,t);var k=Cj(j)(...t);return k},st=(A,j)=>(...t)=>nt(A,j,t),U=(A,j)=>{A=w(A);function t(){return A.includes("j")?st(A,j):Cj(j)}var k=t();return typeof k!="function"&&F(`unknown function pointer with signature ${A}: ${j}`),k},Gt=(A,j)=>{var t=$A(j,function(k){this.name=j,this.message=k;var l=new Error(k).stack;l!==void 0&&(this.stack=this.toString()+`
 `+l.replace(/^Error(:[^\n]*)?\n/,""))});return t.prototype=Object.create(A.prototype),t.prototype.constructor=t,t.prototype.toString=function(){return this.message===void 0?this.name:`${this.name}: ${this.message}`},t},wj,Dj=A=>{var j=F7(A),t=w(j);return Q(j),t},Jj=(A,j)=>{var t=[],k={};function l(a){if(!k[a]&&!kA[a]){if(gA[a]){gA[a].forEach(l);return}t.push(a),k[a]=!0}}throw j.forEach(l),new wj(`${A}: `+t.map(Dj).join([", "]))},dt=(A,j,t,k,l,a,_,i,E,n,s,h,d)=>{s=w(s),a=U(l,a),i&&(i=U(_,i)),n&&(n=U(E,n)),d=U(h,d);var G=Bt(s);ej(G,function(){Jj(`Cannot construct ${s} due to unbound types`,[k])}),QA([A,j,t],k?[k]:[],c=>{var g,b;c=c[0];var I,o;k?(I=c.registeredClass,o=I.instancePrototype):o=OA.prototype;var p=$A(s,function(...Ej){if(Object.getPrototypeOf(this)!==x)throw new GA("Use 'new' to construct "+s);if(u.constructor_body===void 0)throw new GA(s+" has no accessible constructor");var Wj=u.constructor_body[Ej.length];if(Wj===void 0)throw new GA(`Tried to invoke ctor of ${s} with invalid number of parameters (${Ej.length}) - expected (${Object.keys(u.constructor_body).toString()}) parameters instead!`);return Wj.apply(this,Ej)}),x=Object.create(o,{constructor:{value:p}});p.prototype=x;var u=new lt(s,p,x,d,I,a,i,n);u.baseClass&&((b=(g=u.baseClass).__derivedClasses)!=null||(g.__derivedClasses=[]),u.baseClass.__derivedClasses.push(u));var D=new bA(s,u,!0,!1,!1),L=new bA(s+"*",u,!1,!1,!1),Yj=new bA(s+" const*",u,!1,!0,!1);return yj[A]={pointerType:L,constPointerType:Yj},Pj(G,p),[D,L,Yj]})},rj=[],Y=[],Bj=A=>{A>9&&--Y[A+1]===0&&(Y[A]=void 0,rj.push(A))},pt=()=>Y.length/2-5-rj.length,ht=()=>{Y.push(0,1,void 0,1,null,1,!0,1,!1,1),e.count_emval_handles=pt},J={toValue:A=>(A||F("Cannot use deleted val. handle = "+A),Y[A]),toHandle:A=>{switch(A){case void 0:return 2;case null:return 4;case!0:return 6;case!1:return 8;default:{let j=rj.pop()||Y.length;return Y[j]=A,Y[j+1]=1,j}}}},ct={name:"emscripten::val",fromWireType:A=>{var j=J.toValue(A);return Bj(A),j},toWireType:(A,j)=>J.toHandle(j),argPackAdvance:T,readValueFromPointer:sA,destructorFunction:null},$t=A=>X(A,ct),ut=(A,j,t)=>{switch(j){case 1:return t?function(k){return this.fromWireType(y[k])}:function(k){return this.fromWireType(S[k])};case 2:return t?function(k){return this.fromWireType(z[k>>1])}:function(k){return this.fromWireType(EA[k>>1])};case 4:return t?function(k){return this.fromWireType($[k>>2])}:function(k){return this.fromWireType(N[k>>2])};default:throw new TypeError(`invalid integer width (${j}): ${A}`)}},mt=(A,j,t,k)=>{j=w(j);function l(){}l.values={},X(A,{name:j,constructor:l,fromWireType:function(a){return this.constructor.values[a]},toWireType:(a,_)=>_.value,argPackAdvance:T,readValueFromPointer:ut(j,t,k),destructorFunction:null}),ej(j,l)},lj=(A,j)=>{var t=kA[A];return t===void 0&&F(`${j} has unknown type ${Dj(A)}`),t},Ht=(A,j,t)=>{var k=lj(A,"enum");j=w(j);var l=k.constructor,a=Object.create(k.constructor.prototype,{value:{value:t},constructor:{value:$A(`${k.name}_${j}`,function(){})}});l.values[t]=a,l[j]=a},aj=A=>{if(A===null)return"null";var j=typeof A;return j==="object"||j==="array"||j==="function"?A.toString():""+A},Nt=(A,j)=>{switch(j){case 4:return function(t){return this.fromWireType($j[t>>2])};case 8:return function(t){return this.fromWireType(uj[t>>3])};default:throw new TypeError(`invalid float width (${j}): ${A}`)}},qt=(A,j,t)=>{j=w(j),X(A,{name:j,fromWireType:k=>k,toWireType:(k,l)=>l,argPackAdvance:T,readValueFromPointer:Nt(j,t),destructorFunction:null})};function ft(A){for(var j=1;j<A.length;++j)if(A[j]!==null&&A[j].destructorFunction===void 0)return!0;return!1}function Ft(A,j,t,k,l,a){var _=j.length;_<2&&F("argTypes array size mismatch! Must at least get return value and 'this' types!");var i=j[1]!==null&&t!==null,E=ft(j),n=j[0].name!=="void",s=_-2,h=new Array(s),d=[],G=[],c=function(...g){g.length!==s&&F(`function ${A} called with ${g.length} arguments, expected ${s}`),G.length=0;var b;d.length=i?2:1,d[0]=l,i&&(b=j[1].toWireType(G,this),d[1]=b);for(var I=0;I<s;++I)h[I]=j[I+2].toWireType(G,g[I]),d.push(h[I]);var o=k(...d);function p(x){if(E)ZA(G);else for(var u=i?1:2;u<j.length;u++){var D=u===1?b:h[u-2];j[u].destructorFunction!==null&&j[u].destructorFunction(D)}if(n)return j[0].fromWireType(x)}return p(o)};return $A(A,c)}var It=(A,j)=>{for(var t=[],k=0;k<A;k++)t.push(N[j+k*4>>2]);return t},vt=A=>{A=A.trim();let j=A.indexOf("(");return j!==-1?A.substr(0,j):A},gt=(A,j,t,k,l,a,_)=>{var i=It(j,t);A=w(A),A=vt(A),l=U(k,l),ej(A,function(){Jj(`Cannot call ${A} due to unbound types`,i)},j-1),QA([],i,E=>{var n=[E[0],null].concat(E.slice(1));return Pj(A,Ft(A,n,null,l,a,_),j-1),[]})},xt=(A,j,t)=>{switch(j){case 1:return t?k=>y[k]:k=>S[k];case 2:return t?k=>z[k>>1]:k=>EA[k>>1];case 4:return t?k=>$[k>>2]:k=>N[k>>2];default:throw new TypeError(`invalid integer width (${j}): ${A}`)}},Lt=(A,j,t,k,l)=>{j=w(j),l===-1&&(l=4294967295);var a=s=>s;if(k===0){var _=32-8*t;a=s=>s<<_>>>_}var i=j.includes("unsigned"),E=(s,h)=>{},n;i?n=function(s,h){return E(h,this.name),h>>>0}:n=function(s,h){return E(h,this.name),h},X(A,{name:j,fromWireType:a,toWireType:n,argPackAdvance:T,readValueFromPointer:xt(j,t,k!==0),destructorFunction:null})},Ot=(A,j,t)=>{var k=[Int8Array,Uint8Array,Int16Array,Uint16Array,Int32Array,Uint32Array,Float32Array,Float64Array],l=k[j];function a(_){var i=N[_>>2],E=N[_+4>>2];return new l(y.buffer,E,i)}t=w(t),X(A,{name:t,fromWireType:a,argPackAdvance:T,readValueFromPointer:a},{ignoreDuplicateRegistrations:!0})},bt=(A,j,t)=>YA(A,S,j,t),yt=(A,j)=>{j=w(j);var t=j==="std::string";X(A,{name:j,fromWireType(k){var l=N[k>>2],a=k+4,_;if(t)for(var i=a,E=0;E<=l;++E){var n=a+E;if(E==l||S[n]==0){var s=n-i,h=eA(i,s);_===void 0?_=h:(_+="\0",_+=h),i=n+1}}else{for(var d=new Array(l),E=0;E<l;++E)d[E]=String.fromCharCode(S[a+E]);_=d.join("")}return Q(k),_},toWireType(k,l){l instanceof ArrayBuffer&&(l=new Uint8Array(l));var a,_=typeof l=="string";_||l instanceof Uint8Array||l instanceof Uint8ClampedArray||l instanceof Int8Array||F("Cannot pass non-string to std::string"),t&&_?a=UA(l):a=l.length;var i=Rj(4+a+1),E=i+4;if(N[i>>2]=a,t&&_)bt(l,E,a+1);else if(_)for(var n=0;n<a;++n){var s=l.charCodeAt(n);s>255&&(Q(E),F("String has UTF-16 code units that do not fit in 8 bits")),S[E+n]=s}else for(var n=0;n<a;++n)S[E+n]=l[n];return k!==null&&k.push(Q,i),i},argPackAdvance:T,readValueFromPointer:sA,destructorFunction(k){Q(k)}})},Kj=typeof TextDecoder!="undefined"?new TextDecoder("utf-16le"):void 0,Pt=(A,j)=>{for(var t=A,k=t>>1,l=k+j/2;!(k>=l)&&EA[k];)++k;if(t=k<<1,t-A>32&&Kj)return Kj.decode(S.subarray(A,t));for(var a="",_=0;!(_>=j/2);++_){var i=z[A+_*2>>1];if(i==0)break;a+=String.fromCharCode(i)}return a},St=(A,j,t)=>{if(t!=null||(t=2147483647),t<2)return 0;t-=2;for(var k=j,l=t<A.length*2?t/2:A.length,a=0;a<l;++a){var _=A.charCodeAt(a);z[j>>1]=_,j+=2}return z[j>>1]=0,j-k},Ct=A=>A.length*2,wt=(A,j)=>{for(var t=0,k="";!(t>=j/4);){var l=$[A+t*4>>2];if(l==0)break;if(++t,l>=65536){var a=l-65536;k+=String.fromCharCode(55296|a>>10,56320|a&1023)}else k+=String.fromCharCode(l)}return k},Dt=(A,j,t)=>{if(t!=null||(t=2147483647),t<4)return 0;for(var k=j,l=k+t-4,a=0;a<A.length;++a){var _=A.charCodeAt(a);if(_>=55296&&_<=57343){var i=A.charCodeAt(++a);_=65536+((_&1023)<<10)|i&1023}if($[j>>2]=_,j+=4,j+4>l)break}return $[j>>2]=0,j-k},Jt=A=>{for(var j=0,t=0;t<A.length;++t){var k=A.charCodeAt(t);k>=55296&&k<=57343&&++t,j+=4}return j},Kt=(A,j,t)=>{t=w(t);var k,l,a,_;j===2?(k=Pt,l=St,_=Ct,a=i=>EA[i>>1]):j===4&&(k=wt,l=Dt,_=Jt,a=i=>N[i>>2]),X(A,{name:t,fromWireType:i=>{for(var E=N[i>>2],n,s=i+4,h=0;h<=E;++h){var d=i+4+h*j;if(h==E||a(d)==0){var G=d-s,c=k(s,G);n===void 0?n=c:(n+="\0",n+=c),s=d+j}}return Q(i),n},toWireType:(i,E)=>{typeof E!="string"&&F(`Cannot pass non-string to C++ string type ${t}`);var n=_(E),s=Rj(4+n+j);return N[s>>2]=n/j,l(E,s+4,n+j),i!==null&&i.push(Q,s),s},argPackAdvance:T,readValueFromPointer:sA,destructorFunction(i){Q(i)}})},Mt=(A,j,t,k,l,a)=>{vA[A]={name:w(j),rawConstructor:U(t,k),rawDestructor:U(l,a),fields:[]}},Xt=(A,j,t,k,l,a,_,i,E,n)=>{vA[A].fields.push({fieldName:w(j),getterReturnType:t,getter:U(k,l),getterContext:a,setterArgumentType:_,setter:U(i,E),setterContext:n})},Tt=(A,j)=>{j=w(j),X(A,{isVoid:!0,name:j,argPackAdvance:0,fromWireType:()=>{},toWireType:(t,k)=>{}})},Rt=(A,j,t)=>S.copyWithin(A,j,j+t),zt={},Mj=A=>{var j=zt[A];return j===void 0?w(A):j},_j=[],Vt=(A,j,t,k,l)=>(A=_j[A],j=J.toValue(j),t=Mj(t),A(j,j[t],k,l)),Ut=A=>{var j=_j.length;return _j.push(A),j},Yt=(A,j)=>{for(var t=new Array(A),k=0;k<A;++k)t[k]=lj(N[j+k*4>>2],"parameter "+k);return t},Wt=Reflect.construct,Zt=(A,j,t)=>{var k=[],l=A.toWireType(k,t);return k.length&&(N[j>>2]=J.toHandle(k)),l},Qt=(A,j,t)=>{var k=Yt(A,j),l=k.shift();A--;var a=new Array(A),_=(E,n,s,h)=>{for(var d=0,G=0;G<A;++G)a[G]=k[G].readValueFromPointer(h+d),d+=k[G].argPackAdvance;var c=t===1?Wt(n,a):n.apply(E,a);return Zt(l,s,c)},i=`methodCaller<(${k.map(E=>E.name).join(", ")}) => ${l.name}>`;return Ut($A(i,_))},A7=A=>{A>9&&(Y[A+1]+=1)},j7=()=>J.toHandle([]),t7=A=>J.toHandle(Mj(A)),e7=()=>J.toHandle({}),k7=A=>{var j=J.toValue(A);ZA(j),Bj(A)},r7=(A,j,t)=>{A=J.toValue(A),j=J.toValue(j),t=J.toValue(t),A[j]=t},B7=(A,j)=>{A=lj(A,"_emval_take_value");var t=A.readValueFromPointer(j);return J.toHandle(t)},l7=()=>2147483648,a7=A=>{var j=NA.buffer,t=(A-j.byteLength+65535)/65536;try{return NA.grow(t),mj(),1}catch{}},_7=A=>{var j=S.length;A>>>=0;var t=l7();if(A>t)return!1;for(var k=(E,n)=>E+(n-E%n)%n,l=1;l<=4;l*=2){var a=j*(1+.2/l);a=Math.min(a,A+100663296);var _=Math.min(t,k(Math.max(A,a),65536)),i=a7(_);if(i)return!0}return!1},ij={},i7=()=>wA||"./this.program",uA=()=>{if(!uA.strings){var A=(typeof navigator=="object"&&navigator.languages&&navigator.languages[0]||"C").replace("-","_")+".UTF-8",j={USER:"web_user",LOGNAME:"web_user",PATH:"/",PWD:"/",HOME:"/home/web_user",LANG:A,_:i7()};for(var t in ij)ij[t]===void 0?delete j[t]:j[t]=ij[t];var k=[];for(var t in j)k.push(`${t}=${j[t]}`);uA.strings=k}return uA.strings},E7=(A,j)=>{for(var t=0;t<A.length;++t)y[j++]=A.charCodeAt(t);y[j]=0},o7=(A,j)=>{var t=0;return uA().forEach((k,l)=>{var a=j+t;N[A+l*4>>2]=a,E7(k,a),t+=k.length+1}),0},n7=(A,j)=>{var t=uA();N[A>>2]=t.length;var k=0;return t.forEach(l=>k+=l.length+1),N[j>>2]=k,0};function s7(A){try{var j=C.getStreamFromFD(A);return B.close(j),0}catch(t){if(typeof B=="undefined"||t.name!=="ErrnoError")throw t;return t.errno}}var G7=(A,j,t,k)=>{for(var l=0,a=0;a<t;a++){var _=N[j>>2],i=N[j+4>>2];j+=8;var E=B.read(A,y,_,i,k);if(E<0)return-1;if(l+=E,E<i)break;typeof k!="undefined"&&(k+=E)}return l};function d7(A,j,t,k){try{var l=C.getStreamFromFD(A),a=G7(l,j,t);return N[k>>2]=a,0}catch(_){if(typeof B=="undefined"||_.name!=="ErrnoError")throw _;return _.errno}}var p7=(A,j)=>j+2097152>>>0<4194305-!!A?(A>>>0)+j*4294967296:NaN;function h7(A,j,t,k,l){var a=p7(j,t);try{if(isNaN(a))return 61;var _=C.getStreamFromFD(A);return B.llseek(_,a,k),P=[_.position>>>0,(H=_.position,+Math.abs(H)>=1?H>0?+Math.floor(H/4294967296)>>>0:~~+Math.ceil((H-+(~~H>>>0))/4294967296)>>>0:0)],$[l>>2]=P[0],$[l+4>>2]=P[1],_.getdents&&a===0&&k===0&&(_.getdents=null),0}catch(i){if(typeof B=="undefined"||i.name!=="ErrnoError")throw i;return i.errno}}var c7=(A,j,t,k)=>{for(var l=0,a=0;a<t;a++){var _=N[j>>2],i=N[j+4>>2];j+=8;var E=B.write(A,y,_,i,k);if(E<0)return-1;l+=E,typeof k!="undefined"&&(k+=E)}return l};function $7(A,j,t,k){try{var l=C.getStreamFromFD(A),a=c7(l,j,t);return N[k>>2]=a,0}catch(_){if(typeof B=="undefined"||_.name!=="ErrnoError")throw _;return _.errno}}var PA=A=>A%4===0&&(A%100!==0||A%400===0),u7=(A,j)=>{for(var t=0,k=0;k<=j;t+=A[k++]);return t},Xj=[31,29,31,30,31,30,31,31,30,31,30,31],Tj=[31,28,31,30,31,30,31,31,30,31,30,31],m7=(A,j)=>{for(var t=new Date(A.getTime());j>0;){var k=PA(t.getFullYear()),l=t.getMonth(),a=(k?Xj:Tj)[l];if(j>a-t.getDate())j-=a-t.getDate()+1,t.setDate(1),l<11?t.setMonth(l+1):(t.setMonth(0),t.setFullYear(t.getFullYear()+1));else return t.setDate(t.getDate()+j),t}return t},H7=(A,j)=>{y.set(A,j)},N7=(A,j,t,k)=>{var l=N[k+40>>2],a={tm_sec:$[k>>2],tm_min:$[k+4>>2],tm_hour:$[k+8>>2],tm_mday:$[k+12>>2],tm_mon:$[k+16>>2],tm_year:$[k+20>>2],tm_wday:$[k+24>>2],tm_yday:$[k+28>>2],tm_isdst:$[k+32>>2],tm_gmtoff:$[k+36>>2],tm_zone:l?eA(l):""},_=eA(t),i={"%c":"%a %b %d %H:%M:%S %Y","%D":"%m/%d/%y","%F":"%Y-%m-%d","%h":"%b","%r":"%I:%M:%S %p","%R":"%H:%M","%T":"%H:%M:%S","%x":"%m/%d/%y","%X":"%H:%M:%S","%Ec":"%c","%EC":"%C","%Ex":"%m/%d/%y","%EX":"%H:%M:%S","%Ey":"%y","%EY":"%Y","%Od":"%d","%Oe":"%e","%OH":"%H","%OI":"%I","%Om":"%m","%OM":"%M","%OS":"%S","%Ou":"%u","%OU":"%U","%OV":"%V","%Ow":"%w","%OW":"%W","%Oy":"%y"};for(var E in i)_=_.replace(new RegExp(E,"g"),i[E]);var n=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],s=["January","February","March","April","May","June","July","August","September","October","November","December"];function h(o,p,x){for(var u=typeof o=="number"?o.toString():o||"";u.length<p;)u=x[0]+u;return u}function d(o,p){return h(o,p,"0")}function G(o,p){function x(D){return D<0?-1:D>0?1:0}var u;return(u=x(o.getFullYear()-p.getFullYear()))===0&&(u=x(o.getMonth()-p.getMonth()))===0&&(u=x(o.getDate()-p.getDate())),u}function c(o){switch(o.getDay()){case 0:return new Date(o.getFullYear()-1,11,29);case 1:return o;case 2:return new Date(o.getFullYear(),0,3);case 3:return new Date(o.getFullYear(),0,2);case 4:return new Date(o.getFullYear(),0,1);case 5:return new Date(o.getFullYear()-1,11,31);case 6:return new Date(o.getFullYear()-1,11,30)}}function g(o){var p=m7(new Date(o.tm_year+1900,0,1),o.tm_yday),x=new Date(p.getFullYear(),0,4),u=new Date(p.getFullYear()+1,0,4),D=c(x),L=c(u);return G(D,p)<=0?G(L,p)<=0?p.getFullYear()+1:p.getFullYear():p.getFullYear()-1}var b={"%a":o=>n[o.tm_wday].substring(0,3),"%A":o=>n[o.tm_wday],"%b":o=>s[o.tm_mon].substring(0,3),"%B":o=>s[o.tm_mon],"%C":o=>{var p=o.tm_year+1900;return d(p/100|0,2)},"%d":o=>d(o.tm_mday,2),"%e":o=>h(o.tm_mday,2," "),"%g":o=>g(o).toString().substring(2),"%G":g,"%H":o=>d(o.tm_hour,2),"%I":o=>{var p=o.tm_hour;return p==0?p=12:p>12&&(p-=12),d(p,2)},"%j":o=>d(o.tm_mday+u7(PA(o.tm_year+1900)?Xj:Tj,o.tm_mon-1),3),"%m":o=>d(o.tm_mon+1,2),"%M":o=>d(o.tm_min,2),"%n":()=>`
@@ -227,7 +1123,9 @@ if (typeof exports === 'object' && typeof module === 'object') {
 }
 </script>
 <script>/*
- * Film recipes. Edit these to tune a look, or copy a block to add a new film.
+ * Recipes for every look. Edit these to tune a look, or copy a block to add a new film.
+ *
+ * Use original, descriptive names here, not film brands or people's names.
  *
  * curve   master tone curve, [input, output] points from 0 to 1
  * r, g, b extra curve per color channel, applied after the master curve
@@ -242,7 +1140,7 @@ if (typeof exports === 'object' && typeof module === 'object') {
  * clarity local contrast, which brings out shape and texture (0 to 1)
  */
 const FILM_GROUPS = [
-  { id: 'artist', name: 'Artist styles' },
+  { id: 'signature', name: 'Signature styles' },
   { id: 'slide', name: 'Color slide' },
   { id: 'print', name: 'Color print' },
   { id: 'bw', name: 'Black and white' },
@@ -252,57 +1150,64 @@ const FILM_GROUPS = [
 const FILMS = [
   { id: 'none', name: 'No look', group: null, note: 'Your photo with only your own adjustments.' },
 
-  // ---- Artist styles ----
-  { id: 'brett-weston', name: 'Brett Weston', group: 'artist', year: '1911–1993',
-    note: 'Bold, near-abstract black and white: ink-black shadows, bright whites and crisp texture.',
+  // ---- Signature styles ----
+  { id: 'bold-abstract', name: 'Bold Abstract', group: 'signature', era: 'Black and white',
+    note: 'Near-abstract black and white: ink-black shadows, bright whites and crisp texture.',
     bw: [.42, .46, .12], curve: [[0, 0], [.15, .045], [.35, .24], [.55, .56], [.78, .88], [1, 1]],
     clarity: .7, grain: 5, grainSize: 15, halation: 0, vignette: 0 },
-  { id: 'frida-kahlo', name: 'Frida Kahlo', group: 'artist', year: '1907–1954',
-    note: 'Her palette: vivid reds, jungle greens, cobalt blue and warm earth tones.',
+  { id: 'jungle-palette', name: 'Jungle Palette', group: 'signature', era: 'Color',
+    note: 'Vivid reds, jungle greens, cobalt blue and warm earth tones.',
     curve: [[0, .03], [.15, .13], [.4, .405], [.7, .74], [1, .965]],
     r: [[0, .014], [.5, .52], [1, 1]], g: [[0, 0], [.5, .492], [1, .975]], b: [[0, .004], [.5, .462], [1, .87]],
     sat: 1.2,
     bands: { red: [-3, .28, -.07], orange: [-3, .2, -.03], lime: [24, .22, -.14], green: [-6, .2, -.14], cyan: [-20, .12, -.12], blue: [6, .3, -.18], violet: [-6, .15, -.08], magenta: [18, .22, -.05] },
     clarity: .15, grain: 0, grainSize: 30, grainColor: .3, halation: 0, vignette: 8 },
 
-  { id: 'william-eggleston', name: 'William Eggleston', group: 'artist', year: 'Born 1939',
-    note: 'Everyday scenes in dye-transfer color: dense reds, minty greens and warm Southern light.',
+  { id: 'southern-color', name: 'Southern Color', group: 'signature', era: 'Color',
+    note: 'Everyday scenes in dense reds, minty greens and warm afternoon light.',
     curve: [[0, .012], [.15, .1], [.4, .39], [.7, .755], [1, .98]],
     r: [[0, .006], [.5, .518], [1, 1]], g: [[0, .004], [.5, .503], [1, .985]], b: [[0, .012], [.5, .478], [1, .915]],
     sat: 1.12,
     bands: { red: [-4, .34, -.12], orange: [-2, .06, .01], lime: [14, -.08, 0], green: [12, .06, .02], cyan: [-6, .14, .02], blue: [-12, .06, -.03], magenta: [14, .1, -.05] },
     clarity: .1, grain: 10, grainSize: 24, grainColor: .35, halation: 5, vignette: 5 },
-  { id: 'ernst-haas', name: 'Ernst Haas', group: 'artist', year: '1921–1986',
-    note: 'Poetic early color: glowing highlights, deep shadows, and rich ambers against blue.',
+  { id: 'amber-blue', name: 'Amber & Blue', group: 'signature', era: 'Color',
+    note: 'Glowing highlights, deep shadows, and rich ambers against blue.',
     curve: [[0, 0], [.15, .06], [.35, .27], [.6, .625], [.82, .87], [1, .985]],
     r: [[0, 0], [.4, .4], [.75, .775], [1, 1]], g: [[0, 0], [.5, .494], [1, .975]], b: [[0, .03], [.35, .365], [.7, .675], [1, .925]],
     sat: 1.16,
     bands: { red: [3, .18, -.05], orange: [2, .26, .02], lime: [-10, .04, -.08], green: [6, -.08, -.14], cyan: [14, .12, -.1], blue: [2, .26, -.12], violet: [-4, .12, -.06], magenta: [6, .12, -.04] },
     grain: 14, grainSize: 28, grainColor: .35, halation: 20, vignette: 16 },
 
+  { id: 'warm-home', name: 'Warm Home', group: 'signature', era: 'Color',
+    note: 'Bright, airy interiors: opened-up shadows, creamy whites and soft terracotta warmth. Best on dim or shadowy photos.',
+    curve: [[0, .034], [.1, .292], [.25, .479], [.45, .644], [.7, .777], [1, .965]],
+    r: [[0, .004], [.35, .371], [.7, .729], [1, .982]], b: [[0, .039], [.35, .315], [.7, .66], [1, .985]],
+    sat: 1.55, bands: { red: [1, 0, .04], orange: [-8, -.11, -.03], lime: [1, -.06, 0] },
+    grain: 0, grainSize: 25, grainColor: .3, halation: 0, vignette: 0 },
+
   // ---- Color slide ----
-  { id: 'kodachrome-64', name: 'Kodachrome 64', group: 'slide', year: '1974',
+  { id: 'chrome-64', name: 'Chrome 64', group: 'slide', era: '1970s style',
     note: 'Deep reds, dense shadows and restrained greens. The classic magazine look.',
     curve: [[0, 0], [.12, .065], [.3, .245], [.5, .5], [.75, .8], [1, .985]],
     r: [[0, .012], [.5, .52], [1, 1]], b: [[0, .012], [.5, .478], [1, .955]],
     sat: 1.08,
     bands: { red: [-3, .2, -.08], orange: [-3, .06, 0], lime: [-6, -.2, -.08], green: [4, -.22, -.1], cyan: [6, 0, -.1], blue: [-4, .12, -.14], magenta: [6, .08, -.05] },
     grain: 14, grainSize: 25, grainColor: .35, halation: 4, vignette: 8 },
-  { id: 'ektachrome-100', name: 'Ektachrome 100', group: 'slide', year: '1976',
+  { id: 'cool-chrome-100', name: 'Cool Chrome 100', group: 'slide', era: '1970s style',
     note: 'Clean and cool, with blue shadows and crisp whites.',
     curve: [[0, 0], [.15, .1], [.5, .515], [.8, .855], [1, 1]],
     r: [[0, 0], [.5, .482], [1, .985]], b: [[0, .03], [.4, .425], [1, 1]],
     sat: 1.1,
     bands: { blue: [0, .15, -.05], cyan: [6, .1, 0], lime: [6, 0, 0], orange: [0, -.05, .02] },
     grain: 12, grainSize: 22, grainColor: .4, halation: 3, vignette: 0 },
-  { id: 'velvia-50', name: 'Velvia 50', group: 'slide', year: '1990',
+  { id: 'vivid-chrome-50', name: 'Vivid Chrome 50', group: 'slide', era: '1990s style',
     note: 'Very vivid greens, reds and skies with strong contrast. Made for landscapes.',
     curve: [[0, 0], [.13, .055], [.3, .235], [.5, .5], [.75, .82], [1, 1]],
     r: [[0, .008], [.5, .51], [1, 1]], g: [[0, 0], [.5, .497], [1, .99]], b: [[0, .015], [.5, .505], [1, .985]],
     sat: 1.28,
     bands: { red: [-3, .1, -.04], lime: [10, .22, -.04], green: [4, .22, -.08], blue: [5, .16, -.14], magenta: [0, .12, 0] },
     grain: 8, grainSize: 18, grainColor: .4, halation: 2, vignette: 6 },
-  { id: 'provia-100f', name: 'Provia 100F', group: 'slide', year: '2000',
+  { id: 'true-chrome-100', name: 'True Chrome 100', group: 'slide', era: '2000s style',
     note: 'Accurate, neutral color with gentle slide-film contrast.',
     curve: [[0, 0], [.15, .115], [.5, .51], [.8, .835], [1, 1]],
     b: [[0, .012], [.5, .508], [1, .995]],
@@ -310,33 +1215,33 @@ const FILMS = [
     grain: 7, grainSize: 18, grainColor: .4, halation: 2, vignette: 0 },
 
   // ---- Color print ----
-  { id: 'portra-400', name: 'Portra 400', group: 'print', year: '1998',
-    note: 'Soft contrast, warm skin tones and pastel greens. A portrait favorite.',
+  { id: 'soft-portrait-400', name: 'Soft Portrait 400', group: 'print', era: '1990s style',
+    note: 'Soft contrast, warm skin tones and pastel greens. Made for people.',
     curve: [[0, .035], [.15, .165], [.5, .545], [.8, .835], [1, .975]],
     r: [[0, 0], [.5, .512], [1, 1]], b: [[0, .01], [.5, .482], [1, .955]],
     sat: .9,
     bands: { orange: [2, .04, .04], red: [4, -.06, .03], lime: [-6, -.2, .04], green: [8, -.22, .04], blue: [-8, -.14, .05], cyan: [-2, -.1, .04] },
     grain: 20, grainSize: 34, grainColor: .45, halation: 8, vignette: 0 },
-  { id: 'gold-200', name: 'Kodak Gold 200', group: 'print', year: '1986',
+  { id: 'holiday-gold-200', name: 'Holiday Gold 200', group: 'print', era: '1980s style',
     note: 'Golden highlights and friendly warmth. Family albums and holidays.',
     curve: [[0, .025], [.15, .135], [.5, .525], [.8, .85], [1, .985]],
     r: [[0, .012], [.5, .53], [1, 1]], g: [[0, 0], [.5, .502], [1, .985]], b: [[0, .008], [.5, .445], [1, .885]],
     sat: 1.08,
     bands: { red: [4, .06, 0], orange: [4, .12, .03], lime: [-12, .02, 0], green: [-8, -.1, -.02], blue: [-8, -.06, -.02] },
     grain: 26, grainSize: 38, grainColor: .5, halation: 10, vignette: 8 },
-  { id: 'ektar-100', name: 'Ektar 100', group: 'print', year: '2008',
-    note: 'The most vivid print film: strong reds and blues with very fine grain.',
+  { id: 'rich-print-100', name: 'Rich Print 100', group: 'print', era: '2000s style',
+    note: 'The most vivid print look: strong reds and blues with very fine grain.',
     curve: [[0, .008], [.14, .1], [.5, .515], [.8, .855], [1, .99]],
     r: [[0, 0], [.5, .515], [1, 1]], b: [[0, .018], [.5, .5], [1, .975]],
     sat: 1.2, bands: { red: [-2, .16, -.03], blue: [-6, .16, -.08], cyan: [-4, .1, -.03], orange: [-3, .02, 0] },
     grain: 10, grainSize: 22, grainColor: .45, halation: 5, vignette: 0 },
-  { id: 'superia-400', name: 'Superia 400', group: 'print', year: '1998',
+  { id: 'everyday-400', name: 'Everyday 400', group: 'print', era: '1990s style',
     note: 'Cool green shadows with bright reds. The everyday 35mm look of its time.',
     curve: [[0, .025], [.15, .135], [.5, .52], [.8, .845], [1, .985]],
     r: [[0, 0], [.35, .335], [.7, .71], [1, 1]], g: [[0, .022], [.4, .425], [1, .985]], b: [[0, .012], [.5, .492], [1, .955]],
     sat: 1.05, bands: { red: [-4, .12, 0], lime: [12, .06, 0], green: [10, .1, -.02], blue: [-6, .02, 0] },
     grain: 30, grainSize: 38, grainColor: .55, halation: 7, vignette: 6 },
-  { id: 'faded-70s', name: 'Faded 1970s print', group: 'print', year: '1970s',
+  { id: 'faded-70s', name: 'Faded 1970s Print', group: 'print', era: '1970s style',
     note: 'An old drugstore print whose cyan dye has faded, leaving a warm red cast.',
     curve: [[0, .11], [.2, .26], [.5, .535], [.8, .79], [1, .93]],
     r: [[0, .03], [.5, .565], [1, 1]], g: [[0, 0], [.5, .487], [1, .955]], b: [[0, .01], [.5, .452], [1, .85]],
@@ -344,68 +1249,68 @@ const FILMS = [
     grain: 28, grainSize: 45, grainColor: .4, halation: 10, vignette: 14 },
 
   // ---- Black and white ----
-  { id: 'tri-x-400', name: 'Tri-X 400', group: 'bw', year: '1954',
+  { id: 'gritty-400', name: 'Gritty 400', group: 'bw', era: '1950s style',
     note: 'Gritty photojournalism: strong contrast, bold grain and deep blacks.',
     bw: [.3, .5, .2], curve: [[0, 0], [.12, .06], [.3, .255], [.5, .515], [.75, .82], [1, 1]],
     grain: 44, grainSize: 42, halation: 6, vignette: 8 },
-  { id: 'hp5-plus', name: 'HP5 Plus', group: 'bw', year: '1989',
-    note: 'Softer than Tri-X, with open shadows and long, smooth mid-greys.',
+  { id: 'smooth-400', name: 'Smooth 400', group: 'bw', era: '1980s style',
+    note: 'Gentle contrast, with open shadows and long, smooth mid-greys.',
     bw: [.3, .52, .18], curve: [[0, .02], [.15, .135], [.5, .525], [.8, .825], [1, .98]],
     grain: 36, grainSize: 40, halation: 6, vignette: 0 },
-  { id: 'tmax-100', name: 'T-Max 100', group: 'bw', year: '1986',
+  { id: 'clean-100', name: 'Clean 100', group: 'bw', era: '1980s style',
     note: 'Modern and very clean, with crisp tones and hardly any grain.',
     bw: [.33, .52, .15], curve: [[0, 0], [.14, .105], [.5, .515], [.8, .845], [1, 1]],
     grain: 9, grainSize: 18, halation: 2, vignette: 0 },
-  { id: 'pan-f-50', name: 'Pan F Plus 50', group: 'bw', year: '1992',
+  { id: 'silver-50', name: 'Silver 50', group: 'bw', era: '1990s style',
     note: 'Fine grain with rich blacks and glowing highlights.',
     bw: [.28, .54, .18], curve: [[0, 0], [.14, .075], [.35, .315], [.6, .67], [.85, .92], [1, 1]],
     grain: 8, grainSize: 16, halation: 5, vignette: 5 },
-  { id: 'plus-x-125', name: 'Plus-X 125', group: 'bw', year: '1954',
+  { id: 'studio-125', name: 'Studio 125', group: 'bw', era: '1950s style',
     note: 'Smooth mid-century studio tones with bright, open skin.',
     bw: [.34, .46, .2], curve: [[0, .012], [.15, .105], [.4, .42], [.65, .73], [1, .985]],
     tone: [[.006, .002, -.006], [.006, .002, -.01]],
     grain: 20, grainSize: 28, halation: 6, vignette: 6 },
-  { id: 'delta-3200', name: 'Delta 3200', group: 'bw', year: '1998',
+  { id: 'night-3200', name: 'Night 3200', group: 'bw', era: '1990s style',
     note: 'Night-time film with large, obvious grain and soft blacks.',
     bw: [.34, .46, .2], curve: [[0, .045], [.15, .13], [.5, .53], [.8, .84], [1, .97]],
     grain: 74, grainSize: 62, halation: 14, vignette: 12 },
 
   // ---- Early and unusual ----
-  { id: 'collodion', name: 'Collodion plate', group: 'early', year: '1851',
+  { id: 'glass-plate', name: 'Glass Plate', group: 'early', era: '1850s style',
     note: 'Glass plate that sees mostly blue light: pale skies, dark skin and a warm brown tone.',
     bw: [.02, .2, .78], curve: [[0, .03], [.2, .13], [.5, .47], [.8, .8], [1, .93]],
     tone: [[.045, .012, -.03], [.03, .005, -.055]],
     grain: 12, grainSize: 55, halation: 12, vignette: 55 },
-  { id: 'ortho', name: 'Orthochromatic', group: 'early', year: '1880s',
+  { id: 'red-blind', name: 'Red-Blind', group: 'early', era: '1880s style',
     note: 'Blind to red light, so lips and red clothing go dark and skies go pale.',
     bw: [.01, .54, .45], curve: [[0, .015], [.15, .1], [.5, .51], [.8, .85], [1, .98]],
     tone: [[.01, .003, -.008], [.012, .004, -.018]],
     grain: 30, grainSize: 42, halation: 14, vignette: 20 },
-  { id: 'autochrome', name: 'Autochrome', group: 'early', year: '1907',
-    note: 'The first popular color process: muted, painterly color made from dyed potato starch.',
+  { id: 'starch-color', name: 'Starch Color', group: 'early', era: '1900s style',
+    note: 'Early color from dyed potato starch: muted, soft and painterly.',
     curve: [[0, .06], [.2, .17], [.5, .46], [.8, .74], [1, .9]],
     r: [[0, .015], [.5, .518], [1, .99]], g: [[0, 0], [.5, .5], [1, .97]], b: [[0, .025], [.5, .465], [1, .87]],
     sat: .76, bands: { red: [6, .14, 0], orange: [4, .06, 0], lime: [-6, -.1, 0], blue: [-8, -.05, -.04] },
     grain: 62, grainSize: 60, grainColor: 1, halation: 22, vignette: 32 },
-  { id: 'technicolor', name: 'Three-strip Technicolor', group: 'early', year: '1932',
-    note: 'Golden-age cinema: lush primary colors on three separate strips of film.',
+  { id: 'golden-age-cinema', name: 'Golden Age Cinema', group: 'early', era: '1930s style',
+    note: 'Lush primary colors, like early three-strip movie film.',
     curve: [[0, 0], [.14, .08], [.5, .51], [.8, .84], [1, .98]],
     r: [[0, .01], [.5, .52], [1, 1]], b: [[0, .01], [.5, .49], [1, .945]],
     sat: 1.25, bands: { red: [-4, .25, -.05], orange: [-4, .08, .03], lime: [18, .02, -.05], green: [14, .12, -.08], cyan: [-6, .2, -.05], blue: [-14, .12, -.08] },
     grain: 18, grainSize: 36, grainColor: .2, halation: 16, vignette: 10 },
-  { id: 'polaroid-sx70', name: 'Polaroid SX-70', group: 'early', year: '1972',
+  { id: 'instant-70s', name: 'Instant 70s', group: 'early', era: '1970s style',
     note: 'Instant film: milky blacks, creamy highlights and gentle, shifted color.',
     curve: [[0, .1], [.2, .225], [.5, .54], [.8, .815], [1, .935]],
     r: [[0, 0], [.5, .51], [1, 1]], g: [[0, .015], [.5, .512], [1, .985]], b: [[0, .035], [.5, .478], [1, .875]],
     sat: .82, bands: { red: [6, .05, 0], lime: [8, -.1, 0], green: [14, -.12, 0], blue: [-16, -.12, .03] },
     grain: 14, grainSize: 60, grainColor: .4, halation: 24, vignette: 26 },
-  { id: 'cinestill-800t', name: 'CineStill 800T', group: 'early', year: '2012',
+  { id: 'neon-night-800', name: 'Neon Night 800', group: 'early', era: 'Cinema style',
     note: 'Movie film for lamplight: cool blue tones and red glow around bright lights.',
     curve: [[0, .025], [.15, .13], [.5, .52], [.8, .84], [1, .98]],
     r: [[0, 0], [.5, .452], [1, .965]], g: [[0, .01], [.5, .5], [1, .985]], b: [[0, .04], [.5, .565], [1, 1]],
     sat: 1.02, bands: { orange: [2, .1, 0], red: [2, .12, 0], blue: [-8, .04, 0], lime: [10, -.12, 0] },
     grain: 36, grainSize: 42, grainColor: .55, halation: 68, vignette: 6, glow: [1, .2, .06] },
-  { id: 'infrared', name: 'Infrared', group: 'early', year: '1930s',
+  { id: 'infrared', name: 'Infrared', group: 'early', era: '1930s style',
     note: 'Black and white with glowing white leaves and dark skies. Best with greenery outdoors.',
     bw: [.75, 1.15, -.9], curve: [[0, 0], [.15, .085], [.45, .5], [.75, .84], [1, 1]],
     grain: 48, grainSize: 46, halation: 58, vignette: 12, glow: [1, 1, 1] },
@@ -1360,13 +2265,15 @@ function buildControls() {
   const filmButton = f => {
     const c = el('canvas', { width: 210, height: 140 });
     const b = filmButtons[f.id] = el('button', { className: 'film', onclick: () => change('film', f.id) }, c, f.name);
-    if (f.year) b.append(el('small', { textContent: f.year }));
+    if (f.era) b.append(el('small', { textContent: f.era }));
     return b;
   };
   $('films').append(el('p', { id: 'film-note' }));
   $('films').append(el('div', { className: 'film-row' }, filmButton(FILMS[0])));
   for (const g of FILM_GROUPS)
     $('films').append(el('h3', { textContent: g.name }), el('div', { className: 'film-row' }, ...FILMS.filter(f => f.group === g.id).map(filmButton)));
+
+  $('films').append(el('button', { className: 'link about-link', textContent: 'About and licenses' }));
 
   for (const [title, rows] of SLIDERS) {
     $('adjust').append(el('h3', { textContent: title }));
@@ -1650,8 +2557,20 @@ async function save() {
   if (!touch) download(downloads);
 }
 
+/* ---------- About ---------- */
+async function showLicense() {
+  const box = $('license-text');
+  if (box.textContent) return;
+  const inline = $('libheif-license');
+  box.textContent = inline ? inline.textContent
+    : await fetch('vendor/libheif-LICENSE.txt').then(r => { if (!r.ok) throw r; return r.text(); })
+      .catch(() => 'The license could not be loaded. It is also at https://www.gnu.org/licenses/lgpl-3.0.html');
+}
+
 /* ---------- Start ---------- */
 function start() {
+  $('license').ontoggle = showLicense;
+  document.addEventListener('click', e => { if (e.target.closest('.about-link')) $('about').showModal(); });
   try { engine = new FilmEngine(); }
   catch (e) {
     console.error(e);
@@ -1694,7 +2613,7 @@ function start() {
   $('save-dialog').onclose = () => { saveRun++; saved = null; drawSoon(); };
 
   document.addEventListener('keydown', e => {
-    if ($('save-dialog').open || !state.current) return;
+    if (document.querySelector('dialog[open]') || !state.current) return;
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
     else if (/^Arrow(Left|Right)$/.test(e.key) && e.target.type !== 'range') {
       const next = state.photos[state.photos.indexOf(state.current) + (e.key === 'ArrowLeft' ? -1 : 1)];
